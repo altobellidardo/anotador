@@ -9,10 +9,10 @@ import { BerenjenaCarousel } from './carousel'
 function Berenjena() {
   return (
     <RoundGameScreen useStore={useBerenjena}>
-      <RoundScoreboard useStore={useBerenjena} best='highest' positive='success' />
       <RoundDrawer useStore={useBerenjena}>
         <BerenjenaCarousel useStore={useBerenjena} />
       </RoundDrawer>
+      <RoundScoreboard useStore={useBerenjena} best='highest' positive='success' />
     </RoundGameScreen>
   )
 }

@@ -9,10 +9,10 @@ import { NumericRoundCarousel } from '../game/numeric-carousel'
 function Pedro() {
   return (
     <RoundGameScreen useStore={usePedro}>
-      <RoundScoreboard useStore={usePedro} best='lowest' />
       <RoundDrawer useStore={usePedro}>
         <NumericRoundCarousel useStore={usePedro} />
       </RoundDrawer>
+      <RoundScoreboard useStore={usePedro} best='lowest' />
     </RoundGameScreen>
   )
 }

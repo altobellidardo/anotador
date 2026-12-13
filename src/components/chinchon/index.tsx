@@ -9,10 +9,10 @@ import { NumericRoundCarousel } from '../game/numeric-carousel'
 function Chinchon() {
   return (
     <RoundGameScreen useStore={useChinchon}>
-      <RoundScoreboard useStore={useChinchon} best='lowest' />
       <RoundDrawer useStore={useChinchon}>
         <NumericRoundCarousel useStore={useChinchon} />
       </RoundDrawer>
+      <RoundScoreboard useStore={useChinchon} best='lowest' />
     </RoundGameScreen>
   )
 }
