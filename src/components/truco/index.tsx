@@ -9,7 +9,7 @@ import type { TrucoTeam } from '@/common/types'
 import { RotateCcw, Plus, Minus } from 'lucide-react'
 import { Matchbox } from './matchbox'
 
-function Matchboxes ({ amount }: { amount: number }) {
+function Matchboxes({ amount }: { amount: number }) {
   const boxes = []
 
   for (let i = 0; i < GAME_CONFIG.TRUCO.TOTAL_BOXES; i++) {
@@ -23,7 +23,7 @@ function Matchboxes ({ amount }: { amount: number }) {
   return <>{boxes}</>
 }
 
-function TrucoScoreboard () {
+function TrucoScoreboard() {
   const hydrated = useStoreHydration(useTruco)
   const { scores, changeScore, resetGame } = useTruco()
 

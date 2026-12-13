@@ -6,7 +6,7 @@ import { RoundScoreboard } from '../game/round-scoreboard'
 import { RoundDrawer } from '../game/round-drawer'
 import { NumericRoundCarousel } from '../game/numeric-carousel'
 
-function Pedro () {
+function Pedro() {
   return (
     <RoundGameScreen useStore={usePedro}>
       <RoundScoreboard useStore={usePedro} best='lowest' />

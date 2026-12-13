@@ -10,7 +10,7 @@ interface Props {
   addPlayer: (name: string) => void
 }
 
-export function AddPlayers ({ addPlayer }: Props) {
+export function AddPlayers({ addPlayer }: Props) {
   const [name, setName] = useState('')
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {

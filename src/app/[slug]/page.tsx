@@ -11,11 +11,11 @@ const Chancho = dynamic(() => import('@/components/chancho/index'))
 const Pedro = dynamic(() => import('@/components/pedro/index'))
 const Chinchon = dynamic(() => import('@/components/chinchon/index'))
 
-export function generateStaticParams () {
-  return games.map(game => ({ slug: game.id }))
+export function generateStaticParams() {
+  return games.map((game) => ({ slug: game.id }))
 }
 
-export async function generateMetadata ({
+export async function generateMetadata({
   params,
 }: {
   params: Promise<{ slug: string }>
@@ -29,11 +29,7 @@ export async function generateMetadata ({
   }
 }
 
-export default async function GamePage ({
-  params,
-}: {
-  params: Promise<{ slug: string }>
-}) {
+export default async function GamePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
   const game = getGame(slug)
 

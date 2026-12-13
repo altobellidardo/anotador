@@ -11,7 +11,7 @@ interface Props {
   useStore: RoundGameStore
 }
 
-export function BerenjenaCarousel ({ useStore }: Props) {
+export function BerenjenaCarousel({ useStore }: Props) {
   const { players, roundInputs, setRoundInput } = useStore()
 
   const change = (id: string, amount: number) => {

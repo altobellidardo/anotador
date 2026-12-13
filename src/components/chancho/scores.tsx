@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils'
 
 const LETTERS = 'CHANCHO'.split('')
 
-function Letter ({ active, text }: { active: boolean; text: string }) {
+function Letter({ active, text }: { active: boolean; text: string }) {
   return (
     <span
       className={cn(
@@ -22,7 +22,7 @@ function Letter ({ active, text }: { active: boolean; text: string }) {
   )
 }
 
-export function ChanchoScore () {
+export function ChanchoScore() {
   const { players, removePlayer, incScore, decScore } = useChancho()
 
   return (
@@ -39,9 +39,7 @@ export function ChanchoScore () {
 
           <CardHeader className='pb-2'>
             <div className='flex items-start justify-between'>
-              <CardTitle className='text-lg truncate pr-2'>
-                {player.name}
-              </CardTitle>
+              <CardTitle className='text-lg truncate pr-2'>{player.name}</CardTitle>
               <Button
                 variant='ghost'
                 size='icon-sm'
@@ -60,11 +58,7 @@ export function ChanchoScore () {
               aria-label={`Puntuación de ${player.name}`}
             >
               {LETTERS.map((letter, index) => (
-                <Letter
-                  key={index}
-                  active={player.score >= index + 1}
-                  text={letter}
-                />
+                <Letter key={index} active={player.score >= index + 1} text={letter} />
               ))}
             </div>
 

@@ -2,9 +2,9 @@ import Link from 'next/link'
 import { ArrowLeft } from 'lucide-react'
 import { getGame } from '@/lib/getGame'
 
-export default async function GameLayout ({
+export default async function GameLayout({
   children,
-  params
+  params,
 }: {
   children: React.ReactNode
   params: Promise<{ slug: string }>

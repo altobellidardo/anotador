@@ -11,7 +11,7 @@ interface Props {
   children: ReactNode
 }
 
-export function RoundGameScreen ({ useStore, children }: Props) {
+export function RoundGameScreen({ useStore, children }: Props) {
   const hydrated = useStoreHydration(useStore)
   const { players, addPlayer, resetGame } = useStore()
 

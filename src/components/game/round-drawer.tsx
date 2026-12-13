@@ -23,7 +23,7 @@ interface Props {
   children: ReactNode
 }
 
-export function RoundDrawer ({ useStore, children }: Props) {
+export function RoundDrawer({ useStore, children }: Props) {
   const { players, addRound, removeLastRound, resetInputs } = useStore()
   const [open, setOpen] = useState(false)
 

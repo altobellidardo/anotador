@@ -12,7 +12,7 @@ interface Props {
   useStore: RoundGameStore
 }
 
-export function NumericRoundCarousel ({ useStore }: Props) {
+export function NumericRoundCarousel({ useStore }: Props) {
   const { players, roundInputs, setRoundInput } = useStore()
 
   const changeAmount = (id: string, amount: number) => {

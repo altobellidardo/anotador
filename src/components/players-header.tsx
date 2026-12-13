@@ -8,7 +8,7 @@ interface PlayersHeaderProps {
   onReset: () => void
 }
 
-export function PlayersHeader ({ playersCount, roundCount = 0, onReset }: PlayersHeaderProps) {
+export function PlayersHeader({ playersCount, roundCount = 0, onReset }: PlayersHeaderProps) {
   const makeText = () => {
     if (roundCount && roundCount > 0) return `Ronda ${roundCount}`
     if (playersCount === 0) return 'Agrega jugadores para comenzar'

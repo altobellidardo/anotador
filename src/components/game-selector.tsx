@@ -11,16 +11,13 @@ import {
 import { Button } from '@/components/ui/button'
 import { games } from '@/lib/data'
 
-export function GameSelector () {
+export function GameSelector() {
   const router = useRouter()
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button
-          size='lg'
-          className='gap-2 px-8 text-base font-semibold'
-        >
+        <Button size='lg' className='gap-2 px-8 text-base font-semibold'>
           Elegir juego
           <ChevronDown className='size-5' />
         </Button>
@@ -39,9 +36,7 @@ export function GameSelector () {
               </div>
               <div className='flex flex-col'>
                 <span className='font-medium text-foreground'>{game.name}</span>
-                <span className='text-xs text-muted-foreground'>
-                  {game.description}
-                </span>
+                <span className='text-xs text-muted-foreground'>{game.description}</span>
               </div>
             </DropdownMenuItem>
           )

@@ -6,7 +6,7 @@ import { useStoreHydration } from '@/hooks/use-store-hydration'
 import { ChanchoScore } from './scores'
 import { Template } from '../template'
 
-function Chancho () {
+function Chancho() {
   const hydrated = useStoreHydration(useChancho)
   const { players, addPlayer, resetGame } = useChancho()
 

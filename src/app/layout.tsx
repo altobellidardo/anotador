@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   },
   formatDetection: {
     telephone: false,
-  }
+  },
 }
 
 export const viewport: Viewport = {
@@ -21,16 +21,14 @@ export const viewport: Viewport = {
   initialScale: 1,
 }
 
-export default function RootLayout ({
+export default function RootLayout({
   children,
 }: Readonly<{
-  children: React.ReactNode;
+  children: React.ReactNode
 }>) {
   return (
     <html lang='es' className='dark'>
-      <body
-        className='antialiased relative min-h-dvh bg-background overflow-x-hidden'
-      >
+      <body className='antialiased relative min-h-dvh bg-background overflow-x-hidden'>
         {/* Abstract Background Effects */}
         <div className='pointer-events-none fixed inset-0 z-0 overflow-hidden'>
           <div className='absolute -top-[20%] -left-[10%] h-[60%] w-[60%] rounded-full bg-linear-to-br from-primary/30 to-rose-500/20 opacity-60 blur-[120px] mix-blend-normal' />
@@ -41,9 +39,7 @@ export default function RootLayout ({
         </div>
 
         {/* Foreground Content wrapper */}
-        <div className='relative z-10 flex min-h-dvh flex-col backdrop-blur-[2px]'>
-          {children}
-        </div>
+        <div className='relative z-10 flex min-h-dvh flex-col backdrop-blur-[2px]'>{children}</div>
         <PwaRegistrar />
       </body>
     </html>

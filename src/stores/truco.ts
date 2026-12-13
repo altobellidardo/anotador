@@ -14,25 +14,25 @@ type Action = {
   resetGame: () => void
 }
 
-export const useTruco = create<State & Action>()(persist(
-  (set) => ({
-    scores: INITIAL_SCORES,
+export const useTruco = create<State & Action>()(
+  persist(
+    (set) => ({
+      scores: INITIAL_SCORES,
 
-    changeScore: (team, amount) => set(state => ({
-      scores: {
-        ...state.scores,
-        [team]: Math.max(
-          0,
-          Math.min(GAME_CONFIG.TRUCO.MAX_SCORE, state.scores[team] + amount)
-        ),
-      },
-    })),
+      changeScore: (team, amount) =>
+        set((state) => ({
+          scores: {
+            ...state.scores,
+            [team]: Math.max(0, Math.min(GAME_CONFIG.TRUCO.MAX_SCORE, state.scores[team] + amount)),
+          },
+        })),
 
-    resetGame: () => set({ scores: INITIAL_SCORES }),
-  }),
-  {
-    name: 'truco-store',
-    storage: createJSONStorage(() => localStorage),
-    skipHydration: true,
-  }
-))
+      resetGame: () => set({ scores: INITIAL_SCORES }),
+    }),
+    {
+      name: 'truco-store',
+      storage: createJSONStorage(() => localStorage),
+      skipHydration: true,
+    }
+  )
+)

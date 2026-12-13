@@ -15,33 +15,41 @@ type Action = {
   decScore: (id: string) => void
 }
 
-export const useChancho = create<State & Action>()(persist(
-  (set) => ({
-    players: [],
+export const useChancho = create<State & Action>()(
+  persist(
+    (set) => ({
+      players: [],
 
-    addPlayer: player => set(state => ({
-      players: [...state.players, player]
-    })),
+      addPlayer: (player) =>
+        set((state) => ({
+          players: [...state.players, player],
+        })),
 
-    removePlayer: id => set(state => ({
-      players: state.players.filter(p => p.id !== id),
-    })),
+      removePlayer: (id) =>
+        set((state) => ({
+          players: state.players.filter((p) => p.id !== id),
+        })),
 
-    resetGame: () => set({ players: [] }),
+      resetGame: () => set({ players: [] }),
 
-    incScore: id => set(state => ({
-      players: state.players.map(p => p.id === id
-        ? { ...p, score: Math.min(p.score + 1, GAME_CONFIG.CHANCHO.MAX_SCORE) }
-        : p),
-    })),
+      incScore: (id) =>
+        set((state) => ({
+          players: state.players.map((p) =>
+            p.id === id ? { ...p, score: Math.min(p.score + 1, GAME_CONFIG.CHANCHO.MAX_SCORE) } : p
+          ),
+        })),
 
-    decScore: id => set(state => ({
-      players: state.players.map(p => p.id === id ? { ...p, score: Math.max(p.score - 1, 0) } : p),
-    })),
-  }),
-  {
-    name: 'chancho-store',
-    storage: createJSONStorage(() => localStorage),
-    skipHydration: true,
-  }
-))
+      decScore: (id) =>
+        set((state) => ({
+          players: state.players.map((p) =>
+            p.id === id ? { ...p, score: Math.max(p.score - 1, 0) } : p
+          ),
+        })),
+    }),
+    {
+      name: 'chancho-store',
+      storage: createJSONStorage(() => localStorage),
+      skipHydration: true,
+    }
+  )
+)

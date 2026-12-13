@@ -15,7 +15,7 @@ interface Props {
   renderPlayer: (player: RoundPlayer) => ReactNode
 }
 
-export function RoundCarousel ({ players, renderPlayer }: Props) {
+export function RoundCarousel({ players, renderPlayer }: Props) {
   return (
     <Carousel className='w-[65vw] max-w-[260px] sm:max-w-xs mx-auto select-none'>
       <CarouselContent>

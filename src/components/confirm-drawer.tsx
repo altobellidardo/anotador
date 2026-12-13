@@ -20,7 +20,7 @@ interface Props {
   children?: React.ReactNode
 }
 
-export function ConfirmDrawer ({ title, description, confirmFn, children }: Props) {
+export function ConfirmDrawer({ title, description, confirmFn, children }: Props) {
   const [open, setOpen] = useState(false)
 
   const handleConfirm = () => {
@@ -30,9 +30,7 @@ export function ConfirmDrawer ({ title, description, confirmFn, children }: Prop
 
   return (
     <Drawer open={open} onOpenChange={setOpen}>
-      <DrawerTrigger asChild>
-        {children}
-      </DrawerTrigger>
+      <DrawerTrigger asChild>{children}</DrawerTrigger>
       <DrawerContent>
         <div className='mx-auto w-full max-w-sm'>
           <DrawerHeader>

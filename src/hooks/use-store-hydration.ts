@@ -22,21 +22,21 @@ const getServerSnapshot = () => false
  * `persist` is missing on the server, where zustand bails out because there is
  * no storage, so every access is guarded.
  */
-export function useStoreHydration (store: PersistedStore) {
-  const subscribe = useCallback((onChange: () => void) => {
-    const persist = store.persist
-    if (!persist) return () => {}
+export function useStoreHydration(store: PersistedStore) {
+  const subscribe = useCallback(
+    (onChange: () => void) => {
+      const persist = store.persist
+      if (!persist) return () => {}
 
-    const unsubscribe = persist.onFinishHydration(onChange)
-    persist.rehydrate()
+      const unsubscribe = persist.onFinishHydration(onChange)
+      persist.rehydrate()
 
-    return unsubscribe
-  }, [store])
-
-  const getSnapshot = useCallback(
-    () => store.persist?.hasHydrated() ?? true,
+      return unsubscribe
+    },
     [store]
   )
+
+  const getSnapshot = useCallback(() => store.persist?.hasHydrated() ?? true, [store])
 
   return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot)
 }

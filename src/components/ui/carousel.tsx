@@ -1,9 +1,7 @@
 'use client'
 
 import * as React from 'react'
-import useEmblaCarousel, {
-  type UseEmblaCarouselType,
-} from 'embla-carousel-react'
+import useEmblaCarousel, { type UseEmblaCarouselType } from 'embla-carousel-react'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 
 import { cn } from '@/lib/utils'
@@ -32,7 +30,7 @@ type CarouselContextProps = {
 
 const CarouselContext = React.createContext<CarouselContextProps | null>(null)
 
-function useCarousel () {
+function useCarousel() {
   const context = React.useContext(CarouselContext)
 
   if (!context) {
@@ -42,7 +40,7 @@ function useCarousel () {
   return context
 }
 
-function Carousel ({
+function Carousel({
   orientation = 'horizontal',
   opts,
   setApi,
@@ -61,37 +59,26 @@ function Carousel ({
   // Embla is an external store: subscribing to it is cheaper and safer than
   // mirroring it into state, and it keeps the initial value in sync without an
   // effect that calls setState.
-  const subscribe = React.useCallback((onStoreChange: () => void) => {
-    if (!api) return () => {}
+  const subscribe = React.useCallback(
+    (onStoreChange: () => void) => {
+      if (!api) return () => {}
 
-    api.on('select', onStoreChange)
-    api.on('reInit', onStoreChange)
+      api.on('select', onStoreChange)
+      api.on('reInit', onStoreChange)
 
-    return () => {
-      api.off('select', onStoreChange)
-      api.off('reInit', onStoreChange)
-    }
-  }, [api])
-
-  const getCanScrollPrev = React.useCallback(
-    () => api?.canScrollPrev() ?? false,
-    [api]
-  )
-  const getCanScrollNext = React.useCallback(
-    () => api?.canScrollNext() ?? false,
+      return () => {
+        api.off('select', onStoreChange)
+        api.off('reInit', onStoreChange)
+      }
+    },
     [api]
   )
 
-  const canScrollPrev = React.useSyncExternalStore(
-    subscribe,
-    getCanScrollPrev,
-    () => false
-  )
-  const canScrollNext = React.useSyncExternalStore(
-    subscribe,
-    getCanScrollNext,
-    () => false
-  )
+  const getCanScrollPrev = React.useCallback(() => api?.canScrollPrev() ?? false, [api])
+  const getCanScrollNext = React.useCallback(() => api?.canScrollNext() ?? false, [api])
+
+  const canScrollPrev = React.useSyncExternalStore(subscribe, getCanScrollPrev, () => false)
+  const canScrollNext = React.useSyncExternalStore(subscribe, getCanScrollNext, () => false)
 
   const scrollPrev = React.useCallback(() => {
     api?.scrollPrev()
@@ -125,8 +112,7 @@ function Carousel ({
         carouselRef,
         api,
         opts,
-        orientation:
-          orientation || (opts?.axis === 'y' ? 'vertical' : 'horizontal'),
+        orientation: orientation || (opts?.axis === 'y' ? 'vertical' : 'horizontal'),
         scrollPrev,
         scrollNext,
         canScrollPrev,
@@ -147,28 +133,20 @@ function Carousel ({
   )
 }
 
-function CarouselContent ({ className, ...props }: React.ComponentProps<'div'>) {
+function CarouselContent({ className, ...props }: React.ComponentProps<'div'>) {
   const { carouselRef, orientation } = useCarousel()
 
   return (
-    <div
-      ref={carouselRef}
-      className='overflow-hidden'
-      data-slot='carousel-content'
-    >
+    <div ref={carouselRef} className='overflow-hidden' data-slot='carousel-content'>
       <div
-        className={cn(
-          'flex',
-          orientation === 'horizontal' ? '-ml-4' : '-mt-4 flex-col',
-          className
-        )}
+        className={cn('flex', orientation === 'horizontal' ? '-ml-4' : '-mt-4 flex-col', className)}
         {...props}
       />
     </div>
   )
 }
 
-function CarouselItem ({ className, ...props }: React.ComponentProps<'div'>) {
+function CarouselItem({ className, ...props }: React.ComponentProps<'div'>) {
   const { orientation } = useCarousel()
 
   return (
@@ -186,7 +164,7 @@ function CarouselItem ({ className, ...props }: React.ComponentProps<'div'>) {
   )
 }
 
-function CarouselPrevious ({
+function CarouselPrevious({
   className,
   variant = 'outline',
   size = 'icon',
@@ -216,7 +194,7 @@ function CarouselPrevious ({
   )
 }
 
-function CarouselNext ({
+function CarouselNext({
   className,
   variant = 'outline',
   size = 'icon',
@@ -246,11 +224,4 @@ function CarouselNext ({
   )
 }
 
-export {
-  type CarouselApi,
-  Carousel,
-  CarouselContent,
-  CarouselItem,
-  CarouselPrevious,
-  CarouselNext,
-}
+export { type CarouselApi, Carousel, CarouselContent, CarouselItem, CarouselPrevious, CarouselNext }

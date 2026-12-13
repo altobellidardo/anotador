@@ -20,67 +20,76 @@ export type RoundGame = {
  * client (see `useStoreHydration`) to keep the server HTML and the first
  * client render identical.
  */
-export function createRoundGameStore (name: string) {
-  return create<RoundGame>()(persist(
-    (set) => ({
-      players: [],
-      roundInputs: {},
-
-      addPlayer: player => set(state => ({
-        players: [...state.players, player],
-        roundInputs: { ...state.roundInputs, [player.id]: 0 },
-      })),
-
-      removePlayer: id => set(state => ({
-        players: state.players.filter(p => p.id !== id),
-        roundInputs: Object.fromEntries(
-          Object.entries(state.roundInputs).filter(([key]) => key !== id)
-        ),
-      })),
-
-      resetGame: () => set({
+export function createRoundGameStore(name: string) {
+  return create<RoundGame>()(
+    persist(
+      (set) => ({
         players: [],
         roundInputs: {},
+
+        addPlayer: (player) =>
+          set((state) => ({
+            players: [...state.players, player],
+            roundInputs: { ...state.roundInputs, [player.id]: 0 },
+          })),
+
+        removePlayer: (id) =>
+          set((state) => ({
+            players: state.players.filter((p) => p.id !== id),
+            roundInputs: Object.fromEntries(
+              Object.entries(state.roundInputs).filter(([key]) => key !== id)
+            ),
+          })),
+
+        resetGame: () =>
+          set({
+            players: [],
+            roundInputs: {},
+          }),
+
+        removeLastRound: () =>
+          set((state) => ({
+            players: state.players.map((player) => ({
+              ...player,
+              scores: player.scores.slice(0, -1),
+            })),
+          })),
+
+        addRound: () =>
+          set((state) => ({
+            players: state.players.map((player) => ({
+              ...player,
+              scores: [...player.scores, state.roundInputs[player.id] || 0],
+            })),
+            roundInputs: {},
+          })),
+
+        resetInputs: () =>
+          set((state) => ({
+            roundInputs: state.players.reduce<Record<string, number>>(
+              (acc, player) => ({
+                ...acc,
+                [player.id]: 0,
+              }),
+              {}
+            ),
+          })),
+
+        setRoundInput: (input) =>
+          set((state) => ({
+            roundInputs: {
+              ...state.roundInputs,
+              ...input,
+            },
+          })),
       }),
-
-      removeLastRound: () => set(state => ({
-        players: state.players.map(player => ({
-          ...player,
-          scores: player.scores.slice(0, -1),
-        })),
-      })),
-
-      addRound: () => set(state => ({
-        players: state.players.map(player => ({
-          ...player,
-          scores: [
-            ...player.scores,
-            state.roundInputs[player.id] || 0,
-          ],
-        })),
-        roundInputs: {},
-      })),
-
-      resetInputs: () => set(state => ({
-        roundInputs: state.players.reduce<Record<string, number>>((acc, player) => ({
-          ...acc,
-          [player.id]: 0,
-        }), {}),
-      })),
-
-      setRoundInput: input => set(state => ({
-        roundInputs: {
-          ...state.roundInputs,
-          ...input,
-        },
-      })),
-    }),
-    {
-      name,
-      storage: createJSONStorage(() => localStorage),
-      skipHydration: true,
-    }
-  ))
+      {
+        name,
+        storage: createJSONStorage(() => localStorage),
+        skipHydration: true,
+      }
+    )
+  )
 }
 
 export type RoundGameStore = ReturnType<typeof createRoundGameStore>

@@ -7,8 +7,7 @@ import { cn } from '@/lib/utils'
 import type { RoundPlayer } from '@/common/types'
 import type { RoundGameStore } from '@/stores/create-game-store'
 
-const totalScore = (player: RoundPlayer) =>
-  player.scores.reduce((sum, score) => sum + score, 0)
+const totalScore = (player: RoundPlayer) => player.scores.reduce((sum, score) => sum + score, 0)
 
 interface Props {
   useStore: RoundGameStore
@@ -18,14 +17,13 @@ interface Props {
   positive?: 'success' | 'danger'
 }
 
-export function RoundScoreboard ({ useStore, best, positive = 'danger' }: Props) {
+export function RoundScoreboard({ useStore, best, positive = 'danger' }: Props) {
   const { players, removePlayer } = useStore()
 
   const totals = players.map(totalScore)
-  const bestScore = players.length > 0
-    ? (best === 'highest' ? Math.max(...totals) : Math.min(...totals))
-    : 0
-  const hasStarted = players.some(player => player.scores.length > 0)
+  const bestScore =
+    players.length > 0 ? (best === 'highest' ? Math.max(...totals) : Math.min(...totals)) : 0
+  const hasStarted = players.some((player) => player.scores.length > 0)
 
   const isWinner = (score: number) => {
     if (!hasStarted) return false
@@ -75,23 +73,34 @@ export function RoundScoreboard ({ useStore, best, positive = 'danger' }: Props)
               {player.scores.length > 0 && (
                 <div className='flex flex-wrap gap-2 pt-1'>
                   {player.scores.map((roundScore, round) => {
-                    const Icon = roundScore > 0
-                      ? ArrowUpCircle
-                      : roundScore < 0 ? ArrowDownCircle : MinusCircle
+                    const Icon =
+                      roundScore > 0
+                        ? ArrowUpCircle
+                        : roundScore < 0
+                          ? ArrowDownCircle
+                          : MinusCircle
 
                     return (
                       <span
                         key={`${player.id}-round-${round}`}
                         className={cn(
                           'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold shadow-sm transition-transform hover:scale-105 cursor-default ring-1',
-                          roundScore === 0 && 'bg-amber-500/15 text-amber-700 dark:text-amber-400 ring-amber-500/20',
-                          roundScore > 0 && positive === 'success' && 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 ring-emerald-500/20',
-                          roundScore > 0 && positive === 'danger' && 'bg-rose-500/15 text-rose-700 dark:text-rose-400 ring-rose-500/20',
-                          roundScore < 0 && 'bg-rose-500/15 text-rose-700 dark:text-rose-400 ring-rose-500/20'
+                          roundScore === 0 &&
+                            'bg-amber-500/15 text-amber-700 dark:text-amber-400 ring-amber-500/20',
+                          roundScore > 0 &&
+                            positive === 'success' &&
+                            'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 ring-emerald-500/20',
+                          roundScore > 0 &&
+                            positive === 'danger' &&
+                            'bg-rose-500/15 text-rose-700 dark:text-rose-400 ring-rose-500/20',
+                          roundScore < 0 &&
+                            'bg-rose-500/15 text-rose-700 dark:text-rose-400 ring-rose-500/20'
                         )}
                       >
                         <Icon className='size-3.5 opacity-70' />
-                        <span className='tabular-nums'>R{round + 1}: {roundScore}</span>
+                        <span className='tabular-nums'>
+                          R{round + 1}: {roundScore}
+                        </span>
                       </span>
                     )
                   })}

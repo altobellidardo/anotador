@@ -12,7 +12,7 @@ interface TemplateProps {
   onReset: () => void
 }
 
-export function Template ({
+export function Template({
   children,
   playersCount,
   roundCount,
@@ -25,20 +25,16 @@ export function Template ({
       <PlayersHeader playersCount={playersCount} roundCount={roundCount} onReset={onReset} />
       <AddPlayers addPlayer={onAddPlayer} />
 
-      {!hydrated
-        ? <div className='flex-1' />
-        : playersCount > 0
-          ? children
-          : (
-              <div className='flex flex-1 flex-col items-center justify-center gap-2 py-16 text-center'>
-                <p className='text-lg font-medium text-muted-foreground'>
-                  Sin jugadores aún
-                </p>
-                <p className='text-sm text-muted-foreground/70'>
-                  Agrega jugadores arriba.
-                </p>
-              </div>
-            )}
+      {!hydrated ? (
+        <div className='flex-1' />
+      ) : playersCount > 0 ? (
+        children
+      ) : (
+        <div className='flex flex-1 flex-col items-center justify-center gap-2 py-16 text-center'>
+          <p className='text-lg font-medium text-muted-foreground'>Sin jugadores aún</p>
+          <p className='text-sm text-muted-foreground/70'>Agrega jugadores arriba.</p>
+        </div>
+      )}
     </div>
   )
 }

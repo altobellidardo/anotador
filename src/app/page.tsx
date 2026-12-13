@@ -1,6 +1,6 @@
 import { GameSelector } from '@/components/game-selector'
 
-function Home () {
+function Home() {
   return (
     <main className='flex flex-1 flex-col'>
       <section className='flex flex-1 flex-col items-center justify-center px-4 py-16'>
@@ -10,8 +10,7 @@ function Home () {
               Anota los puntos de tus partidas
             </h1>
             <p className='mx-auto max-w-md text-lg sm:text-xl font-medium leading-relaxed text-muted-foreground text-pretty drop-shadow-sm'>
-              Lleva el marcador de tus juegos de cartas favoritos de forma
-              sencilla y rápida.
+              Lleva el marcador de tus juegos de cartas favoritos de forma sencilla y rápida.
             </p>
           </div>
 
