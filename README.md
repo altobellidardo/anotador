@@ -20,6 +20,7 @@ teléfono y sigue andando sin conexión.
 - Tailwind CSS v4 y componentes de shadcn/ui
 - Zustand con `persist` para guardar la partida en `localStorage`
 - PWA manual: `public/sw.js` + `app/manifest.ts`
+- Biome para formato y ESLint para errores
 
 ## Desarrollo
 
@@ -28,8 +29,14 @@ bun install
 bun run dev     # http://localhost:3000
 bun run build   # build de producción
 bun run start   # sirve el build
-bun run lint    # eslint + neostandard
+bun run lint    # eslint: React, Next y TypeScript
+bun run format  # biome: reescribe el formato
+bun run format:check  # falla si algo no está formateado
 ```
+
+Para probar desde el teléfono en la red local, `allowedDevOrigins` en
+`next.config.ts` ya habilita `192.168.0.*`. Si tu red usa otro rango, cambialo
+o Next devuelve 403 en los assets y la página no hidrata.
 
 ## Estructura
 

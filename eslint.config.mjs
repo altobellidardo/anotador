@@ -1,8 +1,9 @@
 import { defineConfig, globalIgnores } from 'eslint/config'
 import nextVitals from 'eslint-config-next/core-web-vitals'
 import nextTs from 'eslint-config-next/typescript'
-import neostandard from 'neostandard'
 
+// Formatting is owned by Biome (see biome.json). ESLint only reports problems
+// that need a decision: React, Next.js and TypeScript rules.
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
@@ -14,9 +15,6 @@ const eslintConfig = defineConfig([
     'build/**',
     'next-env.d.ts',
   ]),
-  neostandard({
-    ts: true
-  })
 ])
 
 export default eslintConfig
