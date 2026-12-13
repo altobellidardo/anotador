@@ -25,7 +25,7 @@ export default async function GameLayout ({
             <span className='sr-only sm:not-sr-only'>Volver</span>
           </Link>
           <div className='h-5 w-px bg-border' />
-          <span className='font-(family-name:--font-heading) text-sm font-bold text-foreground'>
+          <span className='text-sm font-bold text-foreground'>
             Anotador <span className='capitalize'>{game?.name}</span>
           </span>
         </div>

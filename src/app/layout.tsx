@@ -1,19 +1,6 @@
 import type { Metadata, Viewport } from 'next'
-import { Outfit, Geist_Mono as GeistMono } from 'next/font/google'
 import './globals.css'
 import { PwaRegistrar } from '@/components/pwa-registrar'
-
-const outfitSans = Outfit({
-  variable: '--font-outfit-sans',
-  subsets: ['latin'],
-  display: 'swap',
-})
-
-const geistMono = GeistMono({
-  variable: '--font-geist-mono',
-  subsets: ['latin'],
-  display: 'swap',
-})
 
 export const metadata: Metadata = {
   title: 'Anotador de Puntos',
@@ -42,7 +29,7 @@ export default function RootLayout ({
   return (
     <html lang='es' className='dark'>
       <body
-        className={`${outfitSans.variable} ${geistMono.variable} antialiased relative min-h-dvh bg-background overflow-x-hidden`}
+        className='antialiased relative min-h-dvh bg-background overflow-x-hidden'
       >
         {/* Abstract Background Effects */}
         <div className='pointer-events-none fixed inset-0 z-0 overflow-hidden'>
