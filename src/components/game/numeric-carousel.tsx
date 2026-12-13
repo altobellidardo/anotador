@@ -26,8 +26,8 @@ export function NumericRoundCarousel ({ useStore }: Props) {
   }
 
   const setAmount = (id: string, value: string) => {
-    const parsed = parseInt(value)
-    let next = isNaN(parsed) ? 0 : parsed
+    const parsed = Number.parseInt(value, 10)
+    let next = Number.isNaN(parsed) ? 0 : parsed
 
     if (next < 0 && next !== SPECIAL_PENALTY) {
       next = next < SPECIAL_PENALTY ? SPECIAL_PENALTY : 0
