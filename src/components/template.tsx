@@ -30,14 +30,14 @@ export function Template ({
         : playersCount > 0
           ? children
           : (
-            <div className='flex flex-1 flex-col items-center justify-center gap-2 py-16 text-center'>
-              <p className='text-lg font-medium text-muted-foreground'>
-                Sin jugadores aún
-              </p>
-              <p className='text-sm text-muted-foreground/70'>
-                Agrega jugadores arriba.
-              </p>
-            </div>
+              <div className='flex flex-1 flex-col items-center justify-center gap-2 py-16 text-center'>
+                <p className='text-lg font-medium text-muted-foreground'>
+                  Sin jugadores aún
+                </p>
+                <p className='text-sm text-muted-foreground/70'>
+                  Agrega jugadores arriba.
+                </p>
+              </div>
             )}
     </div>
   )
