@@ -13,7 +13,10 @@ interface Props {
 
 export function RoundGameScreen({ useStore, children }: Props) {
   const hydrated = useStoreHydration(useStore)
-  const { players, addPlayer, resetGame } = useStore()
+  const playersCount = useStore((state) => state.players.length)
+  const roundCount = useStore((state) => state.players[0]?.scores.length ?? 0)
+  const addPlayer = useStore((state) => state.addPlayer)
+  const resetGame = useStore((state) => state.resetGame)
 
   const newPlayer = (name: string) => {
     const trimmed = name.trim()
@@ -29,8 +32,8 @@ export function RoundGameScreen({ useStore, children }: Props) {
   return (
     <Template
       hydrated={hydrated}
-      playersCount={players.length}
-      roundCount={players[0]?.scores.length ?? 0}
+      playersCount={playersCount}
+      roundCount={roundCount}
       onAddPlayer={newPlayer}
       onReset={resetGame}
     >

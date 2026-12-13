@@ -8,7 +8,9 @@ import { Template } from '../template'
 
 function Chancho() {
   const hydrated = useStoreHydration(useChancho)
-  const { players, addPlayer, resetGame } = useChancho()
+  const playersCount = useChancho((state) => state.players.length)
+  const addPlayer = useChancho((state) => state.addPlayer)
+  const resetGame = useChancho((state) => state.resetGame)
 
   const newPlayer = (name: string) => {
     const trimmed = name.trim()
@@ -24,7 +26,7 @@ function Chancho() {
   return (
     <Template
       hydrated={hydrated}
-      playersCount={players.length}
+      playersCount={playersCount}
       onAddPlayer={newPlayer}
       onReset={resetGame}
     >

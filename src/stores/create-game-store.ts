@@ -61,7 +61,10 @@ export function createRoundGameStore(name: string) {
               ...player,
               scores: [...player.scores, state.roundInputs[player.id] || 0],
             })),
-            roundInputs: {},
+            roundInputs: state.players.reduce<Record<string, number>>(
+              (acc, player) => ({ ...acc, [player.id]: 0 }),
+              {}
+            ),
           })),
 
         resetInputs: () =>

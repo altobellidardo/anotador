@@ -24,14 +24,14 @@ interface Props {
 }
 
 export function RoundDrawer({ useStore, children }: Props) {
-  const { players, addRound, removeLastRound, resetInputs } = useStore()
+  const roundCount = useStore((state) => state.players[0]?.scores.length ?? 0)
+  const addRound = useStore((state) => state.addRound)
+  const removeLastRound = useStore((state) => state.removeLastRound)
+  const resetInputs = useStore((state) => state.resetInputs)
   const [open, setOpen] = useState(false)
-
-  const roundCount = players[0]?.scores.length ?? 0
 
   const confirm = () => {
     addRound()
-    resetInputs()
     setOpen(false)
   }
 

@@ -25,7 +25,9 @@ function Matchboxes({ amount }: { amount: number }) {
 
 function TrucoScoreboard() {
   const hydrated = useStoreHydration(useTruco)
-  const { scores, changeScore, resetGame } = useTruco()
+  const scores = useTruco((state) => state.scores)
+  const changeScore = useTruco((state) => state.changeScore)
+  const resetGame = useTruco((state) => state.resetGame)
 
   return (
     <section className='h-full flex flex-col items-center justify-center p-4 lg:p-8'>
