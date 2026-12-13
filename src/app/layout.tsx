@@ -4,7 +4,7 @@ import { PwaRegistrar } from '@/components/pwa-registrar'
 
 export const metadata: Metadata = {
   title: 'Anotador de Puntos',
-  description: 'Lleva el marcador de tus juegos de cartas favoritos de forma sencilla y rapida.',
+  description: 'Lleva el marcador de tus juegos de cartas favoritos de forma sencilla y rápida.',
   appleWebApp: {
     capable: true,
     statusBarStyle: 'black-translucent',

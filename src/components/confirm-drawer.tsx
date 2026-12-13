@@ -41,9 +41,9 @@ export function ConfirmDrawer ({ title, description, confirmFn, children }: Prop
           </DrawerHeader>
 
           <DrawerFooter>
-            <Button onClick={handleConfirm}>Confirm</Button>
+            <Button onClick={handleConfirm}>Confirmar</Button>
             <DrawerClose asChild>
-              <Button variant='outline'>Cancel</Button>
+              <Button variant='outline'>Cancelar</Button>
             </DrawerClose>
           </DrawerFooter>
         </div>
