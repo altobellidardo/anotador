@@ -2,9 +2,24 @@ import { ImageResponse } from 'next/og'
 
 export const contentType = 'image/png'
 
-export default function Icon ({ searchParams }: { searchParams: Promise<{ size?: string }> }) {
-  // Extract and calculate size or default to 192 since params in manifest.ts aren't directly available without explicit query
-  const dimension = 192
+const ICON_SIZES = [192, 512] as const
+
+export function generateImageMetadata () {
+  return ICON_SIZES.map(size => ({
+    id: String(size),
+    size: { width: size, height: size },
+    contentType,
+  }))
+}
+
+export default async function Icon ({ id }: { id: Promise<string> }) {
+  const requested = Number(await id)
+  const dimension = ICON_SIZES.includes(requested as typeof ICON_SIZES[number])
+    ? requested
+    : ICON_SIZES[0]
+
+  const border = Math.round(dimension * 0.0625)
+  const emoji = Math.round(dimension * 0.5)
 
   return new ImageResponse(
     (
@@ -16,11 +31,10 @@ export default function Icon ({ searchParams }: { searchParams: Promise<{ size?:
           alignItems: 'center',
           justifyContent: 'center',
           backgroundColor: '#09090b',
-          borderRadius: '24%',
-          border: '12px solid #b45309',
+          border: `${border}px solid #b45309`,
         }}
       >
-        <div style={{ fontSize: 96 }}>🃏</div>
+        <div style={{ fontSize: emoji }}>🃏</div>
       </div>
     ),
     { width: dimension, height: dimension }

@@ -1,59 +1,54 @@
-const CACHE_NAME = 'anotador-v1'
+const CACHE_NAME = 'anotador-v2'
+const APP_SHELL = ['/', '/truco', '/berenjena', '/chancho', '/pedro', '/chinchon']
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      // Pre-cache primary routes
-      return cache.addAll([
-        '/',
-        '/truco',
-        '/berenjena',
-        '/chancho',
-        '/pedro',
-        '/chinchon'
-      ])
-    })
-  )
-  self.skipWaiting()
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE_NAME)
+    // One failing route must not abort the whole install.
+    await Promise.allSettled(APP_SHELL.map((path) => cache.add(path)))
+    await self.skipWaiting()
+  })())
 })
 
 self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys().then((keys) => {
-      return Promise.all(
-        keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key))
-      )
-    })
-  )
-  self.clients.claim()
+  event.waitUntil((async () => {
+    const keys = await caches.keys()
+    await Promise.all(
+      keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))
+    )
+    await self.clients.claim()
+  })())
 })
 
 self.addEventListener('fetch', (event) => {
-  if (event.request.method !== 'GET') return
+  const { request } = event
 
-  const url = new URL(event.request.url)
+  if (request.method !== 'GET') return
 
-  // Don't cache cross origin requests or API
-  if (!url.protocol.startsWith('http')) return
+  const url = new URL(request.url)
   if (url.origin !== self.location.origin) return
+  if (url.pathname === '/sw.js') return
 
-  event.respondWith(
-    caches.match(event.request).then((cachedResponse) => {
-      const networkFetch = fetch(event.request).then((response) => {
-        // Update the cache with a clone of the fresh response
-        if (response && response.status === 200 && response.type === 'basic') {
-          const responseToCache = response.clone()
-          caches.open(CACHE_NAME).then((cache) => {
-            cache.put(event.request, responseToCache)
-          })
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE_NAME)
+    const cached = await cache.match(request)
+
+    const network = fetch(request)
+      .then((response) => {
+        if (response.ok && response.type === 'basic') {
+          cache.put(request, response.clone())
         }
         return response
-      }).catch((e) => {
-        // Fallback gracefully handling offline
       })
+      .catch(() => null)
 
-      // Serve from cache first (very fast), map network response async via stale-while-revalidate
-      return cachedResponse || networkFetch
-    })
-  )
+    // Navigations go to the network first so a deploy is picked up right away,
+    // and fall back to the cached shell when offline.
+    if (request.mode === 'navigate') {
+      return (await network) ?? cached ?? (await cache.match('/')) ?? Response.error()
+    }
+
+    // Everything else is served from cache while the network response refreshes it.
+    return cached ?? (await network) ?? Response.error()
+  })())
 })
