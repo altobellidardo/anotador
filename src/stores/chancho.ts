@@ -1,7 +1,7 @@
-import { ChanPlayer } from '@/common/types'
 import { create } from 'zustand'
-import { persist, createJSONStorage } from 'zustand/middleware'
+import { createJSONStorage, persist } from 'zustand/middleware'
 import { GAME_CONFIG } from '@/common/constants'
+import type { ChanPlayer } from '@/common/types'
 
 type State = {
   players: ChanPlayer[]
@@ -27,12 +27,12 @@ export const useChancho = create<State & Action>()(persist(
       players: state.players.filter(p => p.id !== id),
     })),
 
-    resetGame: () => set({
-      players: [...GAME_CONFIG.CHANCHO.INITIAL_STATE.players],
-    }),
+    resetGame: () => set({ players: [] }),
 
     incScore: id => set(state => ({
-      players: state.players.map(p => p.id === id ? { ...p, score: Math.min(p.score + 1, 7) } : p),
+      players: state.players.map(p => p.id === id
+        ? { ...p, score: Math.min(p.score + 1, GAME_CONFIG.CHANCHO.MAX_SCORE) }
+        : p),
     })),
 
     decScore: id => set(state => ({
@@ -42,5 +42,6 @@ export const useChancho = create<State & Action>()(persist(
   {
     name: 'chancho-store',
     storage: createJSONStorage(() => localStorage),
+    skipHydration: true,
   }
 ))

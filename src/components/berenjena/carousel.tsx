@@ -1,59 +1,57 @@
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import {
-  Carousel,
-  CarouselContent,
-  CarouselItem,
-  CarouselNext,
-  CarouselPrevious,
-} from '@/components/ui/carousel'
-import { useBerenjena } from '@/stores/berenjena'
+'use client'
+
 import { Button } from '@/components/ui/button'
+import type { RoundGameStore } from '@/stores/create-game-store'
+import { RoundCarousel } from '../game/round-carousel'
 
-export function CarouselDemo() {
-  const { players, roundInputs, setRoundInput } = useBerenjena()
+/** Berenjena moves in fives: the first press jumps 5, then it steps by one. */
+const STEP = 5
 
-  const inc = (id: string) => {
-    if (roundInputs[id] === 0) {
-      setRoundInput({ ...roundInputs, [id]: roundInputs[id] + 5 })
-    } else {
-      setRoundInput({ ...roundInputs, [id]: roundInputs[id] + 1 })
-    }
-  }
+interface Props {
+  useStore: RoundGameStore
+}
 
-  const dec = (id: string) => {
-    if (roundInputs[id] > 5) {
-      setRoundInput({ ...roundInputs, [id]: roundInputs[id] - 1 })
-    } else if (roundInputs[id] > 0) {
-      setRoundInput({ ...roundInputs, [id]: roundInputs[id] - 5 })
-    }
+export function BerenjenaCarousel ({ useStore }: Props) {
+  const { players, roundInputs, setRoundInput } = useStore()
+
+  const change = (id: string, amount: number) => {
+    const next = Math.max(0, (roundInputs[id] ?? 0) + amount)
+    setRoundInput({ ...roundInputs, [id]: next })
   }
 
   return (
-    <Carousel className='w-[65vw] max-w-[260px] sm:max-w-xs mx-auto select-none'>
-      <CarouselContent>
-        {players.map((player) => (
-          <CarouselItem key={player.id}>
-            <div className='p-1'>
-              <Card>
-                <CardHeader>
-                  <CardTitle className='text-center'>{player.name}</CardTitle>
-                </CardHeader>
-                <CardContent className='flex h-36 items-center justify-center p-6'>
-                  <div className='flex flex-col items-center gap-6'>
-                    <span className='text-4xl font-semibold'>{roundInputs[player.id]}</span>
-                    <div className='flex items-center gap-2'>
-                      <Button variant='secondary' size='lg' className='text-xl font-bold active:bg-primary/30 select-none' disabled={roundInputs[player.id] === 0} onClick={() => dec(player.id)}>-</Button>
-                      <Button variant='secondary' size='lg' className='text-xl font-bold active:bg-primary/30 select-none' onClick={() => inc(player.id)}>+</Button>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
+    <RoundCarousel
+      players={players}
+      renderPlayer={(player) => {
+        const value = roundInputs[player.id] ?? 0
+
+        return (
+          <div className='flex flex-col items-center gap-6'>
+            <span className='text-4xl font-semibold tabular-nums'>{value}</span>
+            <div className='flex items-center gap-2'>
+              <Button
+                variant='secondary'
+                size='lg'
+                className='text-xl font-bold active:bg-primary/30 select-none'
+                disabled={value === 0}
+                onClick={() => change(player.id, value > STEP ? -1 : value)}
+                aria-label={`Restar a ${player.name}`}
+              >
+                -
+              </Button>
+              <Button
+                variant='secondary'
+                size='lg'
+                className='text-xl font-bold active:bg-primary/30 select-none'
+                onClick={() => change(player.id, value === 0 ? STEP : 1)}
+                aria-label={`Sumar a ${player.name}`}
+              >
+                +
+              </Button>
             </div>
-          </CarouselItem>
-        ))}
-      </CarouselContent>
-      <CarouselPrevious />
-      <CarouselNext />
-    </Carousel>
+          </div>
+        )
+      }}
+    />
   )
 }

@@ -14,28 +14,8 @@ export const GAME_CONFIG = {
     BOX_ORDER: [0, 2, 4, 1, 3, 5] as const,
   },
   CHANCHO: {
-    INITIAL_STATE: {
-      players: [],
-    }
+    MAX_SCORE: 7,
   },
-  BERENJENA: {
-    INITIAL_STATE: {
-      players: [],
-      roundInputs: {},
-    }
-  },
-  PEDRO: {
-    INITIAL_STATE: {
-      players: [],
-      roundInputs: {},
-    }
-  },
-  CHINCHON: {
-    INITIAL_STATE: {
-      players: [],
-      roundInputs: {},
-    }
-  }
 } as const
 
 export const UI_CONFIG = {
