@@ -1,36 +1,74 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Anotador
 
-## Getting Started
+Marcador de puntos para juegos de cartas. Funciona como PWA: se instala en el
+teléfono y sigue andando sin conexión.
 
-First, run the development server:
+## Juegos
+
+| Juego | Modo | Gana |
+| --- | --- | --- |
+| Truco | Puntos por equipo, hasta 30 | Equipo que llega a 30 |
+| Berenjena | Puntos por ronda | Total más alto |
+| Pedro | Puntos por ronda | Total más bajo |
+| Chinchón | Puntos por ronda | Total más bajo |
+| Chancho va! | Letras CHANCHO | Completa la palabra |
+
+## Stack
+
+- Next.js 16 (App Router) + React 19
+- TypeScript con `strict`
+- Tailwind CSS v4 y componentes de shadcn/ui
+- Zustand con `persist` para guardar la partida en `localStorage`
+- PWA manual: `public/sw.js` + `app/manifest.ts`
+
+## Desarrollo
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+bun install
+bun run dev     # http://localhost:3000
+bun run build   # build de producción
+bun run start   # sirve el build
+bun run lint    # eslint + neostandard
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Estructura
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```
+src/
+  app/
+    [slug]/          # una ruta estática por juego (generateStaticParams)
+    icon.tsx         # íconos PWA generados (192 y 512)
+    manifest.ts
+  components/
+    game/            # piezas compartidas por los juegos por ronda
+    berenjena/       # entrada del carousel de Berenjena
+    chancho/         # tablero de Chancho va!
+    truco/           # tablero de Truco
+  hooks/             # hidratación de los stores persistidos
+  stores/            # estado por juego (zustand + persist)
+public/sw.js         # service worker (app shell + offline)
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Cómo agregar un juego
 
-## Learn More
+1. Si es un juego por ronda, creá el store:
 
-To learn more about Next.js, take a look at the following resources:
+   ```ts
+   // src/stores/mijuego.ts
+   import { createRoundGameStore } from './create-game-store'
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+   export const useMiJuego = createRoundGameStore('mijuego-store')
+   ```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+2. Sumá la entrada en `src/lib/data.ts` (id, nombre, descripción, ícono).
+3. Creá `src/components/mijuego/index.tsx` componiendo `RoundGameScreen`,
+   `RoundScoreboard` y `RoundDrawer`.
+4. Agregá el caso en `src/app/[slug]/page.tsx`. La ruta se prerenderiza sola
+   porque los slugs salen de `games`.
 
-## Deploy on Vercel
+## Notas de persistencia
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Los stores se hidratan en el cliente con `skipHydration` y el hook
+`useStoreHydration`. Eso mantiene el HTML del servidor y el primer render del
+cliente idénticos, y evita errores de hidratación. Si agregás un store
+persistido, usá el mismo patrón.
