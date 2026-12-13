@@ -1,14 +1,15 @@
 'use client'
 
-import { useState } from 'react'
 import { Button } from '@/components/ui/button'
-import { TrucoScores, TrucoTeam } from '@/common/types'
 import { GAME_CONFIG } from '@/common/constants'
 import { ConfirmDrawer } from '@/components/confirm-drawer'
+import { useStoreHydration } from '@/hooks/use-store-hydration'
+import { useTruco } from '@/stores/truco'
+import type { TrucoTeam } from '@/common/types'
 import { RotateCcw, Plus, Minus } from 'lucide-react'
 import { Matchbox } from './matchbox'
 
-function Matchboxes({ amount }: { amount: number }) {
+function Matchboxes ({ amount }: { amount: number }) {
   const boxes = []
 
   for (let i = 0; i < GAME_CONFIG.TRUCO.TOTAL_BOXES; i++) {
@@ -22,15 +23,9 @@ function Matchboxes({ amount }: { amount: number }) {
   return <>{boxes}</>
 }
 
-function TrucoScoreboard() {
-  const [scores, setScores] = useState<TrucoScores>({ nosotros: 0, ellos: 0 })
-
-  const changeScore = (team: TrucoTeam, amount: number) => {
-    setScores(prev => {
-      const newScore = Math.max(0, Math.min(GAME_CONFIG.TRUCO.MAX_SCORE, prev[team] + amount))
-      return { ...prev, [team]: newScore }
-    })
-  }
+function TrucoScoreboard () {
+  const hydrated = useStoreHydration(useTruco)
+  const { scores, changeScore, resetGame } = useTruco()
 
   return (
     <section className='h-full flex flex-col items-center justify-center p-4 lg:p-8'>
@@ -56,7 +51,7 @@ function TrucoScoreboard() {
                 <Button
                   onClick={() => changeScore(team, -1)}
                   className='flex-1 h-16 rounded-2xl bg-destructive/10 hover:bg-destructive/20 active:bg-destructive/30 text-destructive disabled:opacity-30 disabled:hover:bg-destructive/10 transition-all active:scale-95 touch-manipulation focus-visible:ring-2 focus-visible:ring-destructive/50'
-                  disabled={scores[team] === 0}
+                  disabled={!hydrated || scores[team] === 0}
                   aria-label={`Restar punto a ${team}`}
                 >
                   <Minus className='size-6' />
@@ -64,7 +59,7 @@ function TrucoScoreboard() {
                 <Button
                   onClick={() => changeScore(team, 1)}
                   className='flex-1 h-16 rounded-2xl bg-emerald-500/10 hover:bg-emerald-500/20 active:bg-emerald-500/30 text-emerald-600 dark:text-emerald-400 disabled:opacity-30 disabled:hover:bg-emerald-500/10 transition-all active:scale-95 touch-manipulation focus-visible:ring-2 focus-visible:ring-emerald-500/50 shadow-xs'
-                  disabled={scores[team] === GAME_CONFIG.TRUCO.MAX_SCORE}
+                  disabled={!hydrated || scores[team] === GAME_CONFIG.TRUCO.MAX_SCORE}
                   aria-label={`Sumar punto a ${team}`}
                 >
                   <Plus className='size-6' />
@@ -79,12 +74,12 @@ function TrucoScoreboard() {
         <ConfirmDrawer
           title='¿Estás seguro de reiniciar el juego?'
           description='Esta acción no se puede deshacer y los puntos volverán a 0.'
-          confirmFn={() => setScores({ nosotros: 0, ellos: 0 })}
+          confirmFn={resetGame}
         >
           <Button
             variant='outline'
             size='lg'
-            disabled={scores.nosotros === 0 && scores.ellos === 0}
+            disabled={!hydrated || (scores.nosotros === 0 && scores.ellos === 0)}
             className='bg-background/50 backdrop-blur-sm rounded-full shadow-sm hover:shadow active:scale-95 transition-all text-muted-foreground hover:text-foreground touch-manipulation focus-visible:ring-2 disabled:opacity-50 px-8'
           >
             <RotateCcw className='size-4 mr-2' />
