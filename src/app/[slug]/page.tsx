@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import dynamic from 'next/dynamic'
 import { GAMES_ID } from '@/common/constants'
+import { games } from '@/lib/data'
 import { getGame } from '@/lib/getGame'
 
 const Truco = dynamic(() => import('@/components/truco/index'))
@@ -9,6 +10,10 @@ const Berenjena = dynamic(() => import('@/components/berenjena/index'))
 const Chancho = dynamic(() => import('@/components/chancho/index'))
 const Pedro = dynamic(() => import('@/components/pedro/index'))
 const Chinchon = dynamic(() => import('@/components/chinchon/index'))
+
+export function generateStaticParams () {
+  return games.map(game => ({ slug: game.id }))
+}
 
 export async function generateMetadata ({
   params,
