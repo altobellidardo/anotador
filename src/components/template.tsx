@@ -10,6 +10,11 @@ interface TemplateProps {
   hydrated: boolean
   onAddPlayer: (name: string) => void
   onReset: () => void
+  onNewGame?: () => void
+  onUndo?: () => void
+  onRedo?: () => void
+  canUndo?: boolean
+  canRedo?: boolean
 }
 
 export function Template({
@@ -19,10 +24,24 @@ export function Template({
   hydrated,
   onAddPlayer,
   onReset,
+  onNewGame,
+  onUndo,
+  onRedo,
+  canUndo,
+  canRedo,
 }: TemplateProps) {
   return (
     <div className='mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 px-4 py-8'>
-      <PlayersHeader playersCount={playersCount} roundCount={roundCount} onReset={onReset} />
+      <PlayersHeader
+        playersCount={playersCount}
+        roundCount={roundCount}
+        onReset={onReset}
+        onNewGame={onNewGame}
+        onUndo={onUndo}
+        onRedo={onRedo}
+        canUndo={canUndo}
+        canRedo={canRedo}
+      />
       <AddPlayers addPlayer={onAddPlayer} />
 
       {!hydrated ? (

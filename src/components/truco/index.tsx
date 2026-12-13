@@ -6,7 +6,7 @@ import { ConfirmDrawer } from '@/components/confirm-drawer'
 import { useStoreHydration } from '@/hooks/use-store-hydration'
 import { useTruco } from '@/stores/truco'
 import type { TrucoTeam } from '@/common/types'
-import { RotateCcw, Plus, Minus } from 'lucide-react'
+import { RotateCcw, Plus, Minus, Undo2, Redo2 } from 'lucide-react'
 import { Matchbox } from './matchbox'
 
 function Matchboxes({ amount }: { amount: number }) {
@@ -28,6 +28,10 @@ function TrucoScoreboard() {
   const scores = useTruco((state) => state.scores)
   const changeScore = useTruco((state) => state.changeScore)
   const resetGame = useTruco((state) => state.resetGame)
+  const undo = useTruco((state) => state.undo)
+  const redo = useTruco((state) => state.redo)
+  const canUndo = useTruco((state) => state.history.length > 0)
+  const canRedo = useTruco((state) => state.future.length > 0)
 
   return (
     <section className='h-full flex flex-col items-center justify-center p-4 lg:p-8'>
@@ -72,7 +76,27 @@ function TrucoScoreboard() {
         </div>
       </div>
 
-      <div className='mt-8 flex w-full max-w-2xl justify-center relative z-10'>
+      <div className='mt-8 flex w-full max-w-2xl flex-wrap items-center justify-center gap-3 relative z-10'>
+        <Button
+          variant='outline'
+          size='icon'
+          onClick={undo}
+          disabled={!hydrated || !canUndo}
+          aria-label='Deshacer'
+          className='bg-background/50 backdrop-blur-sm rounded-full shadow-sm hover:shadow active:scale-95 transition-all text-muted-foreground hover:text-foreground touch-manipulation focus-visible:ring-2 disabled:opacity-50'
+        >
+          <Undo2 className='size-4' />
+        </Button>
+        <Button
+          variant='outline'
+          size='icon'
+          onClick={redo}
+          disabled={!hydrated || !canRedo}
+          aria-label='Rehacer'
+          className='bg-background/50 backdrop-blur-sm rounded-full shadow-sm hover:shadow active:scale-95 transition-all text-muted-foreground hover:text-foreground touch-manipulation focus-visible:ring-2 disabled:opacity-50'
+        >
+          <Redo2 className='size-4' />
+        </Button>
         <ConfirmDrawer
           title='¿Estás seguro de reiniciar el juego?'
           description='Esta acción no se puede deshacer y los puntos volverán a 0.'
