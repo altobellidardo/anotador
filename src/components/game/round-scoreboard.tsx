@@ -11,11 +11,12 @@ import {
   DrawerDescription,
   DrawerFooter,
   DrawerHeader,
-  DrawerTitle,
+  DrawerTitle
 } from '@/components/ui/drawer'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { cn } from '@/lib/utils'
 import { rankByScore } from '@/lib/ranking'
+import { clampRoundScore } from '@/lib/scoring'
 import type { RoundPlayer } from '@/common/types'
 import type { RoundGameStore } from '@/stores/create-game-store'
 import { DeletePlayerButton } from './delete-player-button'
@@ -30,19 +31,10 @@ interface Props {
   positive?: 'success' | 'danger'
 }
 
-const SPECIAL_PENALTY = -10
-
 interface EditingRound {
   playerId: string
   playerName: string
   roundIndex: number
-}
-
-/** Same floor the entry inputs apply: Berenjena never goes below zero, the other games allow only the -10 penalty. */
-function clampRoundScore(value: number, positive: 'success' | 'danger') {
-  if (positive === 'success') return Math.max(0, value)
-  if (value < 0 && value !== SPECIAL_PENALTY) return value < SPECIAL_PENALTY ? SPECIAL_PENALTY : 0
-  return value
 }
 
 export function RoundScoreboard({ useStore, best, positive = 'danger' }: Props) {
@@ -64,7 +56,7 @@ export function RoundScoreboard({ useStore, best, positive = 'danger' }: Props) 
       // Berenjena is not "winning" with everyone on zero, so a flat board
       // has no winner even though someone holds the best total.
       isWinner:
-        hasStarted && entry.score === bestScore && (best === 'highest' ? entry.score > 0 : true),
+        hasStarted && entry.score === bestScore && (best === 'highest' ? entry.score > 0 : true)
     }))
   }, [players, best, hasStarted])
 
@@ -121,7 +113,7 @@ export function RoundScoreboard({ useStore, best, positive = 'danger' }: Props) 
                 autoFocus
                 onChange={(event) => setDraft(event.target.value)}
                 aria-label='Puntos de la ronda'
-                className='text-center text-4xl font-semibold h-14 bg-background focus-visible:ring-1 focus-visible:ring-primary shadow-inner'
+                className='text-center text-4xl font-semibold tabular-nums h-14 bg-background focus-visible:ring-1 focus-visible:ring-primary shadow-inner'
               />
             </div>
 
@@ -160,7 +152,7 @@ const PlayerCard = memo(function PlayerCard({
   isWinner,
   positive,
   onRemove,
-  onEditRound,
+  onEditRound
 }: PlayerCardProps) {
   return (
     <Card className='relative gap-0 overflow-hidden transform transition-all duration-300 hover:-translate-y-1 hover:shadow-xl border-primary/10 hover:border-primary/30 group'>
@@ -216,7 +208,7 @@ const ScoreBadge = memo(function ScoreBadge({
   score,
   positive,
   playerName,
-  onEdit,
+  onEdit
 }: {
   round: number
   score: number

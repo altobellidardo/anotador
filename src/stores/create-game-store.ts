@@ -1,9 +1,9 @@
 import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
 import type { RoundPlayer } from '@/common/types'
+import { recordHistory, redoHistory, undoHistory } from '@/lib/history'
 
-/** Snapshots kept for undo/redo. Session only: never persisted. */
-const HISTORY_LIMIT = 50
+const STORE_VERSION = 1
 
 type Snapshot = {
   players: RoundPlayer[]
@@ -30,7 +30,7 @@ export type RoundGame = {
 
 const snapshotOf = (state: RoundGame): Snapshot => ({
   players: state.players,
-  roundInputs: state.roundInputs,
+  roundInputs: state.roundInputs
 })
 
 const zeroInputs = (players: RoundPlayer[]) =>
@@ -50,125 +50,127 @@ const zeroInputs = (players: RoundPlayer[]) =>
 export function createRoundGameStore(name: string) {
   return create<RoundGame>()(
     persist(
-      (set) => {
-        const record = (state: RoundGame): Pick<RoundGame, 'history' | 'future'> => ({
-          history: [...state.history.slice(-(HISTORY_LIMIT - 1)), snapshotOf(state)],
-          future: [],
-        })
+      (set) => ({
+        players: [],
+        roundInputs: {},
+        history: [],
+        future: [],
 
-        return {
-          players: [],
-          roundInputs: {},
-          history: [],
-          future: [],
+        addPlayer: (player) =>
+          set((state) => ({
+            ...recordHistory(state, snapshotOf(state)),
+            players: [...state.players, player],
+            roundInputs: { ...state.roundInputs, [player.id]: 0 }
+          })),
 
-          addPlayer: (player) =>
-            set((state) => ({
-              ...record(state),
-              players: [...state.players, player],
-              roundInputs: { ...state.roundInputs, [player.id]: 0 },
+        removePlayer: (id) =>
+          set((state) => ({
+            ...recordHistory(state, snapshotOf(state)),
+            players: state.players.filter((p) => p.id !== id),
+            roundInputs: Object.fromEntries(
+              Object.entries(state.roundInputs).filter(([key]) => key !== id)
+            )
+          })),
+
+        resetGame: () =>
+          set((state) => ({
+            ...recordHistory(state, snapshotOf(state)),
+            players: [],
+            roundInputs: {}
+          })),
+
+        newGame: () =>
+          set((state) => ({
+            ...recordHistory(state, snapshotOf(state)),
+            players: state.players.map((player) => ({ ...player, scores: [] })),
+            roundInputs: zeroInputs(state.players)
+          })),
+
+        removeLastRound: () =>
+          set((state) => ({
+            ...recordHistory(state, snapshotOf(state)),
+            players: state.players.map((player) => ({
+              ...player,
+              scores: player.scores.slice(0, -1)
+            }))
+          })),
+
+        addRound: () =>
+          set((state) => ({
+            ...recordHistory(state, snapshotOf(state)),
+            players: state.players.map((player) => ({
+              ...player,
+              scores: [...player.scores, state.roundInputs[player.id] || 0]
             })),
+            roundInputs: zeroInputs(state.players)
+          })),
 
-          removePlayer: (id) =>
-            set((state) => ({
-              ...record(state),
-              players: state.players.filter((p) => p.id !== id),
-              roundInputs: Object.fromEntries(
-                Object.entries(state.roundInputs).filter(([key]) => key !== id)
-              ),
-            })),
+        setRoundScore: (playerId, roundIndex, value) =>
+          set((state) => ({
+            ...recordHistory(state, snapshotOf(state)),
+            players: state.players.map((player) =>
+              player.id === playerId
+                ? {
+                    ...player,
+                    scores: player.scores.map((score, index) =>
+                      index === roundIndex ? value : score
+                    )
+                  }
+                : player
+            )
+          })),
 
-          resetGame: () =>
-            set((state) => ({
-              ...record(state),
-              players: [],
-              roundInputs: {},
-            })),
+        resetInputs: () =>
+          set((state) => ({
+            roundInputs: zeroInputs(state.players)
+          })),
 
-          newGame: () =>
-            set((state) => ({
-              ...record(state),
-              players: state.players.map((player) => ({ ...player, scores: [] })),
-              roundInputs: zeroInputs(state.players),
-            })),
+        setRoundInput: (input) =>
+          set((state) => ({
+            roundInputs: {
+              ...state.roundInputs,
+              ...input
+            }
+          })),
 
-          removeLastRound: () =>
-            set((state) => ({
-              ...record(state),
-              players: state.players.map((player) => ({
-                ...player,
-                scores: player.scores.slice(0, -1),
-              })),
-            })),
+        undo: () =>
+          set((state) => {
+            const result = undoHistory(state, snapshotOf(state))
+            if (!result) return {}
 
-          addRound: () =>
-            set((state) => ({
-              ...record(state),
-              players: state.players.map((player) => ({
-                ...player,
-                scores: [...player.scores, state.roundInputs[player.id] || 0],
-              })),
-              roundInputs: zeroInputs(state.players),
-            })),
+            return {
+              ...result.snapshot,
+              history: result.history,
+              future: result.future
+            }
+          }),
 
-          setRoundScore: (playerId, roundIndex, value) =>
-            set((state) => ({
-              ...record(state),
-              players: state.players.map((player) =>
-                player.id === playerId
-                  ? {
-                      ...player,
-                      scores: player.scores.map((score, index) =>
-                        index === roundIndex ? value : score
-                      ),
-                    }
-                  : player
-              ),
-            })),
+        redo: () =>
+          set((state) => {
+            const result = redoHistory(state, snapshotOf(state))
+            if (!result) return {}
 
-          resetInputs: () =>
-            set((state) => ({
-              roundInputs: zeroInputs(state.players),
-            })),
-
-          setRoundInput: (input) =>
-            set((state) => ({
-              roundInputs: {
-                ...state.roundInputs,
-                ...input,
-              },
-            })),
-
-          undo: () =>
-            set((state) => {
-              const previous = state.history[state.history.length - 1]
-              if (!previous) return {}
-
-              return {
-                ...previous,
-                history: state.history.slice(0, -1),
-                future: [snapshotOf(state), ...state.future].slice(0, HISTORY_LIMIT),
-              }
-            }),
-
-          redo: () =>
-            set((state) => {
-              const [next, ...rest] = state.future
-              if (!next) return {}
-
-              return {
-                ...next,
-                future: rest,
-                history: [...state.history.slice(-(HISTORY_LIMIT - 1)), snapshotOf(state)],
-              }
-            }),
-        }
-      },
+            return {
+              ...result.snapshot,
+              history: result.history,
+              future: result.future
+            }
+          })
+      }),
       {
         name,
+        version: STORE_VERSION,
         storage: createJSONStorage(() => localStorage),
         skipHydration: true,
         partialize: (state) => ({ players: state.players, roundInputs: state.roundInputs }),
+        migrate: (persisted) => {
+          const data = persisted as Partial<Snapshot> | undefined
+          return {
+            players: Array.isArray(data?.players) ? data.players : [],
+            roundInputs:
+              data?.roundInputs && typeof data.roundInputs === 'object' ? data.roundInputs : {}
+          }
+        }
       }
     )
   )

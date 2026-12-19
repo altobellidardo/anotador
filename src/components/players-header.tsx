@@ -22,7 +22,7 @@ export function PlayersHeader({
   onUndo,
   onRedo,
   canUndo = false,
-  canRedo = false,
+  canRedo = false
 }: PlayersHeaderProps) {
   const makeText = () => {
     if (roundCount && roundCount > 0) return `Ronda ${roundCount}`

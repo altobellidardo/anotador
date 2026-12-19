@@ -9,6 +9,7 @@ export function Matchbox({ amount }: { amount: number }) {
       width={UI_CONFIG.DIMENSIONS.MATCHBOX_SIZE.width}
       height={UI_CONFIG.DIMENSIONS.MATCHBOX_SIZE.height}
       viewBox={UI_CONFIG.DIMENSIONS.VIEWBOX}
+      aria-hidden='true'
     >
       {/* 1: Línea vertical izquierda */}
       <line

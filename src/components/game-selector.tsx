@@ -1,47 +1,36 @@
-'use client'
-
-import { useRouter } from 'next/navigation'
-import { ChevronDown } from 'lucide-react'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
-import { Button } from '@/components/ui/button'
+import Link from 'next/link'
+import { ChevronRight } from 'lucide-react'
 import { games } from '@/lib/data'
 
 export function GameSelector() {
-  const router = useRouter()
-
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button size='lg' className='gap-2 px-8 text-base font-semibold'>
-          Elegir juego
-          <ChevronDown className='size-5' />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align='center' className='w-64'>
-        {games.map((game) => {
-          const Icon = game.icon
-          return (
-            <DropdownMenuItem
-              key={game.name}
-              onClick={() => router.push(game.id)}
-              className='flex cursor-pointer items-center gap-3 py-3'
-            >
-              <div className='flex size-9 items-center justify-center rounded-lg bg-primary/10'>
-                <Icon className='size-5 text-primary' />
-              </div>
-              <div className='flex flex-col'>
-                <span className='font-medium text-foreground'>{game.name}</span>
-                <span className='text-xs text-muted-foreground'>{game.description}</span>
-              </div>
-            </DropdownMenuItem>
-          )
-        })}
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <nav aria-label='Juegos disponibles' className='grid w-full gap-3 sm:grid-cols-2'>
+      {games.map((game) => {
+        const Icon = game.icon
+        return (
+          <Link
+            key={game.id}
+            href={`/${game.id}`}
+            className='group flex items-center gap-3.5 rounded-2xl border border-border/70 bg-card/85 p-4 text-left shadow-sm transition-all duration-150 hover:border-foreground/25 hover:bg-card active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring touch-manipulation'
+          >
+            <span className='flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary transition-colors group-hover:bg-primary/15'>
+              <Icon className='size-5' aria-hidden='true' />
+            </span>
+            <span className='min-w-0 flex-1'>
+              <span className='block truncate text-base font-semibold text-foreground'>
+                {game.name}
+              </span>
+              <span className='block truncate text-xs text-muted-foreground'>
+                {game.description}
+              </span>
+            </span>
+            <ChevronRight
+              className='size-4 shrink-0 text-muted-foreground/60 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-foreground'
+              aria-hidden='true'
+            />
+          </Link>
+        )
+      })}
+    </nav>
   )
 }

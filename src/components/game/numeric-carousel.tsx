@@ -4,10 +4,8 @@ import { memo, useCallback } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import type { RoundGameStore } from '@/stores/create-game-store'
+import { SPECIAL_PENALTY, clampRoundScore, stepNumericRoundScore } from '@/lib/scoring'
 import { RoundCarousel } from './round-carousel'
-
-/** Special negative score (e.g. the Pedro card) that bypasses the zero floor. */
-const SPECIAL_PENALTY = -10
 
 interface Props {
   useStore: RoundGameStore
@@ -39,20 +37,14 @@ interface PlayerInputProps {
 const NumericPlayerInput = memo(function NumericPlayerInput({
   useStore,
   playerId,
-  playerName,
+  playerName
 }: PlayerInputProps) {
   const value = useStore((state) => state.roundInputs[playerId] ?? 0)
   const setRoundInput = useStore((state) => state.setRoundInput)
 
   const changeAmount = useCallback(
     (amount: number) => {
-      let next = value + amount
-
-      if (next < 0 && next !== SPECIAL_PENALTY) {
-        next = amount === SPECIAL_PENALTY ? SPECIAL_PENALTY : 0
-      }
-
-      setRoundInput({ [playerId]: next })
+      setRoundInput({ [playerId]: stepNumericRoundScore(value, amount) })
     },
     [playerId, setRoundInput, value]
   )
@@ -60,13 +52,7 @@ const NumericPlayerInput = memo(function NumericPlayerInput({
   const setAmount = useCallback(
     (raw: string) => {
       const parsed = Number.parseInt(raw, 10)
-      let next = Number.isNaN(parsed) ? 0 : parsed
-
-      if (next < 0 && next !== SPECIAL_PENALTY) {
-        next = next < SPECIAL_PENALTY ? SPECIAL_PENALTY : 0
-      }
-
-      setRoundInput({ [playerId]: next })
+      setRoundInput({ [playerId]: clampRoundScore(Number.isNaN(parsed) ? 0 : parsed, 'danger') })
     },
     [playerId, setRoundInput]
   )
@@ -91,7 +77,7 @@ const NumericPlayerInput = memo(function NumericPlayerInput({
           placeholder='0'
           onChange={(event) => setAmount(event.target.value)}
           aria-label={`Puntos de ${playerName}`}
-          className='w-20 text-center text-4xl font-semibold h-14 bg-background focus-visible:ring-1 focus-visible:ring-primary shadow-inner [&::-webkit-inner-spin-button]:appearance-none'
+          className='w-20 text-center text-4xl font-semibold tabular-nums h-14 bg-background focus-visible:ring-1 focus-visible:ring-primary shadow-inner [&::-webkit-inner-spin-button]:appearance-none'
         />
         <Button
           variant='secondary'

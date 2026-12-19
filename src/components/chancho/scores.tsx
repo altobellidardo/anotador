@@ -36,9 +36,15 @@ export function ChanchoScore() {
 
   const hasStarted = players.some((player) => player.score > 0)
 
-  // Fewer letters is better, so the puesto goes to the lowest score. The
-  // store keeps insertion order; this ordering only exists in the view.
-  const ranked = useMemo(() => rankByScore(players, (player) => player.score, 'lowest'), [players])
+  // Keep cards in insertion order so +/- buttons never jump under the finger
+  // while tapping. Only the #position badge reflects the live ranking.
+  const positions = useMemo(() => {
+    const map = new Map<string, number>()
+    for (const entry of rankByScore(players, (player) => player.score, 'lowest')) {
+      map.set(entry.item.id, entry.position)
+    }
+    return map
+  }, [players])
 
   const handleRemove = useCallback((id: string) => removePlayer(id), [removePlayer])
   const handleInc = useCallback((id: string) => incScore(id), [incScore])
@@ -46,11 +52,11 @@ export function ChanchoScore() {
 
   return (
     <div className='grid gap-4 sm:grid-cols-2'>
-      {ranked.map(({ item: player, position }) => (
+      {players.map((player) => (
         <PlayerCard
           key={player.id}
           player={player}
-          position={hasStarted ? position : null}
+          position={hasStarted ? (positions.get(player.id) ?? null) : null}
           onRemove={handleRemove}
           onInc={handleInc}
           onDec={handleDec}
@@ -73,21 +79,19 @@ const PlayerCard = memo(function PlayerCard({
   position,
   onRemove,
   onInc,
-  onDec,
+  onDec
 }: PlayerCardProps) {
   const maxScore = GAME_CONFIG.CHANCHO.MAX_SCORE
 
   return (
     <Card
       className={cn(
-        'relative gap-0 overflow-hidden transform transition-all duration-300 hover:shadow-xl border-primary/10 hover:border-primary/30 group',
-        player.score >= maxScore && 'bg-red-500/50'
+        'relative gap-0 overflow-hidden transition-colors duration-200 border-primary/10 hover:border-primary/30',
+        player.score >= maxScore && 'border-destructive/60 bg-destructive/15'
       )}
     >
-      <div className='absolute inset-0 bg-linear-to-br from-primary/5 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none' />
-
       <CardHeader className='pb-2'>
-        <div className='flex items-start justify-between'>
+        <div className='flex items-start justify-between gap-2'>
           <CardTitle className='text-lg flex items-center gap-2 truncate pr-2'>
             {position !== null && (
               <span
@@ -98,6 +102,11 @@ const PlayerCard = memo(function PlayerCard({
               </span>
             )}
             <span className='truncate'>{player.name}</span>
+            {player.score >= maxScore && (
+              <span className='inline-flex shrink-0 items-center rounded-full bg-destructive/20 px-2 py-0.5 text-xs font-semibold text-destructive'>
+                Perdió
+              </span>
+            )}
           </CardTitle>
           <DeletePlayerButton playerName={player.name} onConfirm={() => onRemove(player.id)} />
         </div>
@@ -127,7 +136,7 @@ const PlayerCard = memo(function PlayerCard({
           <Button
             variant='secondary'
             size='lg'
-            className='flex-1 h-14 text-xl font-bold rounded-xl active:bg-red-500/30 hover:bg-red-500/20 hover:text-red-600 transition-colors select-none touch-manipulation focus-visible:ring-2 focus-visible:ring-red-500/50'
+            className='flex-1 h-14 text-xl font-bold rounded-xl active:bg-destructive/30 hover:bg-destructive/15 hover:text-destructive transition-colors select-none touch-manipulation focus-visible:ring-2 focus-visible:ring-destructive/50'
             onClick={() => onDec(player.id)}
             disabled={player.score <= 0}
             aria-label={`Disminuir puntuación de ${player.name}`}

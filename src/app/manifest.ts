@@ -1,4 +1,5 @@
 import type { MetadataRoute } from 'next'
+import { games } from '@/lib/data'
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
@@ -15,19 +16,38 @@ export default function manifest(): MetadataRoute.Manifest {
         src: '/icon/192',
         sizes: '192x192',
         type: 'image/png',
-        purpose: 'maskable',
+        purpose: 'any'
+      },
+      {
+        src: '/icon/192',
+        sizes: '192x192',
+        type: 'image/png',
+        purpose: 'maskable'
       },
       {
         src: '/icon/512',
         sizes: '512x512',
         type: 'image/png',
-        purpose: 'maskable',
+        purpose: 'any'
+      },
+      {
+        src: '/icon/512',
+        sizes: '512x512',
+        type: 'image/png',
+        purpose: 'maskable'
       },
       {
         src: '/apple-icon',
         sizes: '180x180',
-        type: 'image/png',
-      },
+        type: 'image/png'
+      }
     ],
+    shortcuts: games.map((game) => ({
+      name: game.name,
+      short_name: game.name,
+      description: game.description,
+      url: `/${game.id}`,
+      icons: [{ src: '/icon/192', sizes: '192x192', type: 'image/png' }]
+    }))
   }
 }

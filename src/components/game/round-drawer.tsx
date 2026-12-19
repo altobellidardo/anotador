@@ -13,7 +13,7 @@ import {
   DrawerFooter,
   DrawerHeader,
   DrawerTitle,
-  DrawerTrigger,
+  DrawerTrigger
 } from '@/components/ui/drawer'
 import type { RoundGameStore } from '@/stores/create-game-store'
 

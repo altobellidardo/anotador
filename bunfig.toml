@@ -1,0 +1,7 @@
+[fmt]
+printWidth = 100
+semi = false
+singleQuote = true
+jsxSingleQuote = true
+trailingComma = "none"
+ignorePatterns = ["**/*.md"]

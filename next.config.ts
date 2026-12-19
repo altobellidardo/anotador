@@ -6,11 +6,11 @@ const nextConfig: NextConfig = {
   // the LAN returns 403 for every chunk and the page never hydrates.
   allowedDevOrigins: ['192.168.0.*'],
   compiler: {
-    removeConsole: process.env.NODE_ENV === 'production',
+    removeConsole: process.env.NODE_ENV === 'production'
   },
   experimental: {
-    optimizePackageImports: ['lucide-react', 'clsx', 'tailwind-merge'],
-  },
+    optimizePackageImports: ['lucide-react', 'clsx', 'tailwind-merge']
+  }
 }
 
 export default nextConfig

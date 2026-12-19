@@ -1,7 +1,7 @@
 'use client'
 
 import type { ReactNode } from 'react'
-import { randomUUID } from '@/lib/uuid'
+import { createBasePlayer } from '@/lib/player'
 import { useStoreHydration } from '@/hooks/use-store-hydration'
 import type { RoundGameStore } from '@/stores/create-game-store'
 import { Template } from '../template'
@@ -24,14 +24,10 @@ export function RoundGameScreen({ useStore, children }: Props) {
   const canRedo = useStore((state) => state.future.length > 0)
 
   const newPlayer = (name: string) => {
-    const trimmed = name.trim()
-    if (!trimmed) return
+    const base = createBasePlayer(name)
+    if (!base) return
 
-    addPlayer({
-      id: randomUUID(),
-      name: trimmed.charAt(0).toUpperCase() + trimmed.slice(1),
-      scores: [],
-    })
+    addPlayer({ ...base, scores: [] })
   }
 
   return (

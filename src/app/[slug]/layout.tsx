@@ -4,7 +4,7 @@ import { getGame } from '@/lib/getGame'
 
 export default async function GameLayout({
   children,
-  params,
+  params
 }: {
   children: React.ReactNode
   params: Promise<{ slug: string }>

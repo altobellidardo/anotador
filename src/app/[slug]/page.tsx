@@ -16,7 +16,7 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata({
-  params,
+  params
 }: {
   params: Promise<{ slug: string }>
 }): Promise<Metadata> {
@@ -25,7 +25,7 @@ export async function generateMetadata({
   if (!game) return { title: 'Juego no encontrado' }
   return {
     title: `${game.name} - Marcador de Cartas`,
-    description: game.description,
+    description: game.description
   }
 }
 

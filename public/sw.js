@@ -1,5 +1,17 @@
-const CACHE_NAME = 'anotador-v2'
-const APP_SHELL = ['/', '/truco', '/berenjena', '/chancho', '/pedro', '/chinchon']
+const CACHE_NAME = 'anotador-v3'
+const APP_SHELL = [
+  '/',
+  '/truco',
+  '/berenjena',
+  '/chancho',
+  '/pedro',
+  '/chinchon',
+  '/manifest.webmanifest',
+  '/icon.svg',
+  '/icon/192',
+  '/icon/512',
+  '/apple-icon'
+]
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -7,9 +19,14 @@ self.addEventListener('install', (event) => {
       const cache = await caches.open(CACHE_NAME)
       // One failing route must not abort the whole install.
       await Promise.allSettled(APP_SHELL.map((path) => cache.add(path)))
-      await self.skipWaiting()
     })()
   )
+})
+
+self.addEventListener('message', (event) => {
+  if (event.data?.type === 'SKIP_WAITING') {
+    self.skipWaiting()
+  }
 })
 
 self.addEventListener('activate', (event) => {

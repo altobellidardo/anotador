@@ -20,7 +20,7 @@ teléfono y sigue andando sin conexión.
 - Tailwind CSS v4 y componentes de shadcn/ui
 - Zustand con `persist` para guardar la partida en `localStorage`
 - PWA manual: `public/sw.js` + `app/manifest.ts`
-- Biome para formato y ESLint para errores
+- `bun fmt` para formato y ESLint para errores
 
 ## Desarrollo
 
@@ -29,8 +29,8 @@ bun install
 bun run dev     # http://localhost:3000
 bun run build   # build de producción
 bun run start   # sirve el build
-bun run lint    # eslint: React, Next y TypeScript
-bun run format  # biome: reescribe el formato
+bun run lint    # bun lint (usa eslint.config.mjs): React, Next y TypeScript
+bun run format  # bun fmt: reescribe el formato
 bun run format:check  # falla si algo no está formateado
 ```
 

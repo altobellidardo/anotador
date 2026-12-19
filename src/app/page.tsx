@@ -3,20 +3,18 @@ import { GameSelector } from '@/components/game-selector'
 function Home() {
   return (
     <main className='flex flex-1 flex-col'>
-      <section className='flex flex-1 flex-col items-center justify-center px-4 py-16'>
-        <div className='mx-auto flex w-full max-w-2xl flex-col items-center gap-10 text-center'>
-          <div className='flex flex-col gap-4 drop-shadow-sm'>
-            <h1 className='text-5xl font-black tracking-tight text-foreground text-balance sm:text-6xl lg:text-7xl bg-linear-to-br from-foreground to-foreground/70 bg-clip-text text-transparent pb-2'>
-              Anota los puntos de tus partidas
+      <section className='flex flex-1 flex-col items-center justify-center px-4 py-10 sm:py-16'>
+        <div className='mx-auto flex w-full max-w-xl flex-col items-center gap-8 text-center'>
+          <div className='flex flex-col gap-3'>
+            <h1 className='text-4xl font-black tracking-tight text-foreground text-balance sm:text-5xl'>
+              Anotador de partidas
             </h1>
-            <p className='mx-auto max-w-md text-lg sm:text-xl font-medium leading-relaxed text-muted-foreground text-pretty drop-shadow-sm'>
-              Lleva el marcador de tus juegos de cartas favoritos de forma sencilla y rápida.
+            <p className='mx-auto max-w-sm text-base leading-relaxed text-muted-foreground text-pretty sm:text-lg'>
+              Elegí un juego y llevá el marcador al instante, incluso sin conexión.
             </p>
           </div>
 
-          <div className='w-full'>
-            <GameSelector />
-          </div>
+          <GameSelector />
         </div>
       </section>
     </main>

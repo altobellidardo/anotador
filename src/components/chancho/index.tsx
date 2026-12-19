@@ -1,6 +1,6 @@
 'use client'
 
-import { randomUUID } from '@/lib/uuid'
+import { createBasePlayer } from '@/lib/player'
 import { useChancho } from '@/stores/chancho'
 import { useStoreHydration } from '@/hooks/use-store-hydration'
 import { ChanchoScore } from './scores'
@@ -19,14 +19,10 @@ function Chancho() {
   const hasProgress = useChancho((state) => state.players.some((player) => player.score > 0))
 
   const newPlayer = (name: string) => {
-    const trimmed = name.trim()
-    if (!trimmed) return
+    const base = createBasePlayer(name)
+    if (!base) return
 
-    addPlayer({
-      id: randomUUID(),
-      name: trimmed.charAt(0).toUpperCase() + trimmed.slice(1),
-      score: 0,
-    })
+    addPlayer({ ...base, score: 0 })
   }
 
   return (

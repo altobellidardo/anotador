@@ -1,4 +1,5 @@
 import { ImageResponse } from 'next/og'
+import { AppIconMark } from '@/lib/app-icon'
 
 export const contentType = 'image/png'
 
@@ -8,7 +9,7 @@ export function generateImageMetadata() {
   return ICON_SIZES.map((size) => ({
     id: String(size),
     size: { width: size, height: size },
-    contentType,
+    contentType
   }))
 }
 
@@ -18,23 +19,8 @@ export default async function Icon({ id }: { id: Promise<string> }) {
     ? requested
     : ICON_SIZES[0]
 
-  const border = Math.round(dimension * 0.0625)
-  const emoji = Math.round(dimension * 0.5)
-
-  return new ImageResponse(
-    <div
-      style={{
-        width: '100%',
-        height: '100%',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        backgroundColor: '#09090b',
-        border: `${border}px solid #b45309`,
-      }}
-    >
-      <div style={{ fontSize: emoji }}>🃏</div>
-    </div>,
-    { width: dimension, height: dimension }
-  )
+  return new ImageResponse(<AppIconMark size={dimension} maskable />, {
+    width: dimension,
+    height: dimension
+  })
 }

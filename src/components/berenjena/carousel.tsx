@@ -3,10 +3,8 @@
 import { memo, useCallback } from 'react'
 import { Button } from '@/components/ui/button'
 import type { RoundGameStore } from '@/stores/create-game-store'
+import { stepBerenjenaScore } from '@/lib/scoring'
 import { RoundCarousel } from '../game/round-carousel'
-
-/** Berenjena moves in fives: the first press jumps 5, then it steps by one. */
-const STEP = 5
 
 interface Props {
   useStore: RoundGameStore
@@ -35,14 +33,14 @@ interface PlayerInputProps {
 const BerenjenaPlayerInput = memo(function BerenjenaPlayerInput({
   useStore,
   playerId,
-  playerName,
+  playerName
 }: PlayerInputProps) {
   const value = useStore((state) => state.roundInputs[playerId] ?? 0)
   const setRoundInput = useStore((state) => state.setRoundInput)
 
   const change = useCallback(
-    (amount: number) => {
-      setRoundInput({ [playerId]: Math.max(0, value + amount) })
+    (direction: 'inc' | 'dec') => {
+      setRoundInput({ [playerId]: stepBerenjenaScore(value, direction) })
     },
     [playerId, setRoundInput, value]
   )
@@ -54,9 +52,9 @@ const BerenjenaPlayerInput = memo(function BerenjenaPlayerInput({
         <Button
           variant='secondary'
           size='lg'
-          className='text-xl font-bold active:bg-primary/30 select-none'
+          className='text-xl font-bold active:bg-primary/30 select-none touch-manipulation'
           disabled={value === 0}
-          onClick={() => change(value > STEP ? -1 : value)}
+          onClick={() => change('dec')}
           aria-label={`Restar a ${playerName}`}
         >
           -
@@ -64,8 +62,8 @@ const BerenjenaPlayerInput = memo(function BerenjenaPlayerInput({
         <Button
           variant='secondary'
           size='lg'
-          className='text-xl font-bold active:bg-primary/30 select-none'
-          onClick={() => change(value === 0 ? STEP : 1)}
+          className='text-xl font-bold active:bg-primary/30 select-none touch-manipulation'
+          onClick={() => change('inc')}
           aria-label={`Sumar a ${playerName}`}
         >
           +
