@@ -59,11 +59,11 @@ const NumericPlayerInput = memo(function NumericPlayerInput({
 
   return (
     <div className='flex flex-col items-center gap-3 w-full'>
-      <div className='flex items-center gap-3 justify-center w-full'>
+      <div className='flex items-center gap-2 sm:gap-3 justify-center w-full'>
         <Button
           variant='secondary'
           size='icon'
-          className='h-12 w-12 text-2xl font-bold active:bg-primary/30 shrink-0 select-none touch-manipulation'
+          className='size-11 sm:size-12 text-2xl font-bold active:bg-primary/30 shrink-0 select-none touch-manipulation'
           disabled={value <= 0}
           onClick={() => changeAmount(-1)}
           aria-label={`Restar un punto a ${playerName}`}
@@ -77,12 +77,12 @@ const NumericPlayerInput = memo(function NumericPlayerInput({
           placeholder='0'
           onChange={(event) => setAmount(event.target.value)}
           aria-label={`Puntos de ${playerName}`}
-          className='w-20 text-center text-4xl font-semibold tabular-nums h-14 bg-background focus-visible:ring-1 focus-visible:ring-primary shadow-inner [&::-webkit-inner-spin-button]:appearance-none'
+          className='w-28 px-2 text-center text-3xl sm:text-4xl font-semibold tabular-nums h-14 bg-background focus-visible:ring-1 focus-visible:ring-primary shadow-inner [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none'
         />
         <Button
           variant='secondary'
           size='icon'
-          className='h-12 w-12 text-2xl font-bold active:bg-primary/30 shrink-0 select-none touch-manipulation'
+          className='size-11 sm:size-12 text-2xl font-bold active:bg-primary/30 shrink-0 select-none touch-manipulation'
           onClick={() => changeAmount(1)}
           aria-label={`Sumar un punto a ${playerName}`}
         >

@@ -3,7 +3,7 @@ import { GameSelector } from '@/components/game-selector'
 function Home() {
   return (
     <main className='flex flex-1 flex-col'>
-      <section className='flex flex-1 flex-col items-center justify-center px-4 py-10 sm:py-16'>
+      <section className='flex flex-1 flex-col items-center justify-center px-4 pt-[calc(2.5rem+env(safe-area-inset-top))] pb-10 sm:py-16'>
         <div className='mx-auto flex w-full max-w-xl flex-col items-center gap-8 text-center'>
           <div className='flex flex-col gap-3'>
             <h1 className='text-4xl font-black tracking-tight text-foreground text-balance sm:text-5xl'>

@@ -29,9 +29,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang='es' className='dark'>
-      <body className='antialiased relative min-h-dvh bg-background overflow-x-hidden'>
+      <body className='antialiased relative min-h-dvh bg-background'>
         <div aria-hidden='true' className='app-backdrop pointer-events-none fixed inset-0 z-0' />
-        <div className='relative z-10 flex min-h-dvh flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]'>
+        <div className='relative z-10 flex min-h-dvh flex-col pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]'>
           {children}
         </div>
         <PwaRegistrar />

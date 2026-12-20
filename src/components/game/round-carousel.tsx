@@ -135,9 +135,10 @@ export function RoundCarousel({ players, renderPlayer }: Props) {
 
   return (
     <section
+      data-vaul-no-drag
       aria-roledescription='carousel'
       aria-label='Puntajes por jugador'
-      className='relative mx-auto w-full max-w-xs select-none px-4'
+      className='relative mx-auto w-full max-w-sm select-none px-4'
     >
       <div className='relative'>
         {hasMultiple && (
@@ -188,7 +189,7 @@ export function RoundCarousel({ players, renderPlayer }: Props) {
                 <CardHeader>
                   <CardTitle className='truncate text-center'>{player.name}</CardTitle>
                 </CardHeader>
-                <CardContent className='flex min-h-36 items-center justify-center p-6'>
+                <CardContent className='flex min-h-36 items-center justify-center p-4 sm:p-6'>
                   {renderPlayer(player)}
                 </CardContent>
               </Card>

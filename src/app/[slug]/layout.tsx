@@ -15,11 +15,11 @@ export default async function GameLayout({
 
   return (
     <div className='flex min-h-dvh flex-col'>
-      <header className='border-b border-border/60 bg-card'>
+      <header className='sticky top-0 z-20 border-b border-border/60 bg-card pt-[env(safe-area-inset-top)]'>
         <div className='mx-auto flex h-14 max-w-4xl items-center gap-3 px-4'>
           <Link
             href='/'
-            className='flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground'
+            className='flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground touch-manipulation'
           >
             <ArrowLeft className='size-4' />
             <span className='sr-only sm:not-sr-only'>Volver</span>
