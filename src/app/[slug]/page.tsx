@@ -1,3 +1,4 @@
+import { ViewTransition } from 'react'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import dynamic from 'next/dynamic'
@@ -37,18 +38,40 @@ export default async function GamePage({ params }: { params: Promise<{ slug: str
     notFound()
   }
 
+  let screen = null
   switch (game.id) {
     case GAMES_ID.TRUCO:
-      return <Truco />
+      screen = <Truco />
+      break
     case GAMES_ID.BERENJENA:
-      return <Berenjena />
+      screen = <Berenjena />
+      break
     case GAMES_ID.CHANCHO:
-      return <Chancho />
+      screen = <Chancho />
+      break
     case GAMES_ID.PEDRO:
-      return <Pedro />
+      screen = <Pedro />
+      break
     case GAMES_ID.CHINCHON:
-      return <Chinchon />
-    default:
-      return null
+      screen = <Chinchon />
+      break
   }
+
+  return (
+    <ViewTransition
+      enter={{
+        'nav-forward': 'nav-forward',
+        'nav-back': 'nav-back',
+        default: 'none'
+      }}
+      exit={{
+        'nav-forward': 'nav-forward',
+        'nav-back': 'nav-back',
+        default: 'none'
+      }}
+      default='none'
+    >
+      {screen}
+    </ViewTransition>
+  )
 }
