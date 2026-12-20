@@ -1,4 +1,4 @@
-const CACHE_NAME = 'anotador-v5'
+const CACHE_NAME = 'anotador-v6'
 const APP_SHELL = [
   '/',
   '/truco',
