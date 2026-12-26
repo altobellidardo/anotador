@@ -3,7 +3,8 @@ export enum GAMES_ID {
   BERENJENA = 'berenjena',
   CHANCHO = 'chancho',
   PEDRO = 'pedro',
-  CHINCHON = 'chinchon'
+  CHINCHON = 'chinchon',
+  EL_PINTOR = 'el-pintor'
 }
 
 export const GAME_CONFIG = {

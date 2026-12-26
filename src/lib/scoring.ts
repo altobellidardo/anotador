@@ -32,3 +32,41 @@ export function stepBerenjenaScore(current: number, direction: 'inc' | 'dec'): n
   }
   return Math.max(0, current > BERENJENA_STEP ? current - 1 : 0)
 }
+
+/**
+ * Calculates one round of El Pintor:
+ * - Guessers: +1 if they guessed correctly, 0 otherwise.
+ * - Painter:
+ *   - 0 correct guesses -> -1
+ *   - All guessers correct -> 0
+ *   - Partial guesses -> +1 for each guesser who did NOT guess correctly
+ */
+export function calculatePainterRoundScores(
+  playerIds: string[],
+  painterId: string,
+  guessedIds: ReadonlySet<string>
+): Record<string, number> {
+  const guesserIds = playerIds.filter((id) => id !== painterId)
+  const correctCount = guesserIds.filter((id) => guessedIds.has(id)).length
+
+  let painterScore = 0
+  if (guesserIds.length > 0) {
+    if (correctCount === 0) {
+      painterScore = -1
+    } else if (correctCount === guesserIds.length) {
+      painterScore = 0
+    } else {
+      painterScore = guesserIds.length - correctCount
+    }
+  }
+
+  const scores: Record<string, number> = {}
+  for (const id of playerIds) {
+    if (id === painterId) {
+      scores[id] = painterScore
+    } else {
+      scores[id] = guessedIds.has(id) ? 1 : 0
+    }
+  }
+  return scores
+}

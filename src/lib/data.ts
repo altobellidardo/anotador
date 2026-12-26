@@ -1,5 +1,5 @@
 import { GAMES_ID } from '@/common/constants'
-import { Egg, Layers, Swords, GalleryHorizontalEnd, Ham } from 'lucide-react'
+import { Egg, Layers, Swords, GalleryHorizontalEnd, Ham, Palette } from 'lucide-react'
 
 export const games = [
   {
@@ -31,5 +31,11 @@ export const games = [
     name: 'Chancho va!',
     description: 'Consigue las iguales',
     icon: Ham
+  },
+  {
+    id: GAMES_ID.EL_PINTOR,
+    name: 'El Pintor',
+    description: 'Uno dibuja, el resto adivina',
+    icon: Palette
   }
 ]

@@ -10,6 +10,7 @@ const Berenjena = dynamic(() => import('@/components/berenjena/index'))
 const Chancho = dynamic(() => import('@/components/chancho/index'))
 const Pedro = dynamic(() => import('@/components/pedro/index'))
 const Chinchon = dynamic(() => import('@/components/chinchon/index'))
+const ElPintor = dynamic(() => import('@/components/el-pintor/index'))
 
 export function generateStaticParams() {
   return games.map((game) => ({ slug: game.id }))
@@ -48,6 +49,8 @@ export default async function GamePage({ params }: { params: Promise<{ slug: str
       return <Pedro />
     case GAMES_ID.CHINCHON:
       return <Chinchon />
+    case GAMES_ID.EL_PINTOR:
+      return <ElPintor />
     default:
       return null
   }

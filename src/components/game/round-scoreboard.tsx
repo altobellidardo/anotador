@@ -25,10 +25,12 @@ const totalScore = (player: RoundPlayer) => player.scores.reduce((sum, score) =>
 
 interface Props {
   useStore: RoundGameStore
-  /** Which total wins the hand: highest (Berenjena) or lowest (Pedro, Chinchon). */
+  /** Which total wins the hand: highest (Berenjena, El Pintor) or lowest (Pedro, Chinchon). */
   best: 'highest' | 'lowest'
   /** How a positive round is painted. Pedro and Chinchon only score against you. */
   positive?: 'success' | 'danger'
+  /** Allows arbitrary negative round edits (e.g. -1 in El Pintor). */
+  allowNegative?: boolean
 }
 
 interface EditingRound {
@@ -37,7 +39,12 @@ interface EditingRound {
   roundIndex: number
 }
 
-export function RoundScoreboard({ useStore, best, positive = 'danger' }: Props) {
+export function RoundScoreboard({
+  useStore,
+  best,
+  positive = 'danger',
+  allowNegative = false
+}: Props) {
   const players = useStore((state) => state.players)
   const removePlayer = useStore((state) => state.removePlayer)
   const setRoundScore = useStore((state) => state.setRoundScore)
@@ -73,7 +80,8 @@ export function RoundScoreboard({ useStore, best, positive = 'danger' }: Props) 
   const confirmEdit = () => {
     if (!editing) return
     const parsed = Number.parseInt(draft, 10)
-    const value = clampRoundScore(Number.isNaN(parsed) ? 0 : parsed, positive)
+    const numeric = Number.isNaN(parsed) ? 0 : parsed
+    const value = allowNegative ? numeric : clampRoundScore(numeric, positive)
     setRoundScore(editing.playerId, editing.roundIndex, value)
     setEditing(null)
   }

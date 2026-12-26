@@ -1,4 +1,4 @@
-const CACHE_NAME = 'anotador-v6'
+const CACHE_NAME = 'anotador-v7'
 const APP_SHELL = [
   '/',
   '/truco',
@@ -6,6 +6,7 @@ const APP_SHELL = [
   '/chancho',
   '/pedro',
   '/chinchon',
+  '/el-pintor',
   '/manifest.webmanifest',
   '/icon.svg',
   '/icon/192',
