@@ -2,7 +2,6 @@ import { describe, expect, it } from 'bun:test'
 import {
   BERENJENA_STEP,
   SPECIAL_PENALTY,
-  calculatePainterRoundScores,
   clampRoundScore,
   stepBerenjenaScore,
   stepNumericRoundScore
@@ -51,43 +50,5 @@ describe('stepBerenjenaScore', () => {
     expect(stepBerenjenaScore(3, 'dec')).toBe(0)
     expect(stepBerenjenaScore(6, 'dec')).toBe(5)
     expect(stepBerenjenaScore(8, 'dec')).toBe(7)
-  })
-})
-
-describe('calculatePainterRoundScores', () => {
-  const players = ['p1', 'p2', 'p3', 'p4']
-
-  it('gives painter -1 and guessers 0 when nobody guesses', () => {
-    expect(calculatePainterRoundScores(players, 'p1', new Set())).toEqual({
-      p1: -1,
-      p2: 0,
-      p3: 0,
-      p4: 0
-    })
-  })
-
-  it('gives painter 0 and guessers +1 when everyone guesses', () => {
-    expect(calculatePainterRoundScores(players, 'p1', new Set(['p2', 'p3', 'p4']))).toEqual({
-      p1: 0,
-      p2: 1,
-      p3: 1,
-      p4: 1
-    })
-  })
-
-  it('gives painter +1 per player who missed on partial guesses', () => {
-    expect(calculatePainterRoundScores(players, 'p1', new Set(['p2']))).toEqual({
-      p1: 2,
-      p2: 1,
-      p3: 0,
-      p4: 0
-    })
-
-    expect(calculatePainterRoundScores(players, 'p1', new Set(['p2', 'p3']))).toEqual({
-      p1: 1,
-      p2: 1,
-      p3: 1,
-      p4: 0
-    })
   })
 })

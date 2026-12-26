@@ -1,8 +1,9 @@
 'use client'
 
-import { useMemo, useState } from 'react'
-import { Check, Palette, Plus, RotateCcw } from 'lucide-react'
+import { useState } from 'react'
+import { Minus, Plus, RotateCcw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import { ConfirmDrawer } from '@/components/confirm-drawer'
 import {
   Drawer,
@@ -14,254 +15,120 @@ import {
   DrawerTitle,
   DrawerTrigger
 } from '@/components/ui/drawer'
-import { cn } from '@/lib/utils'
-import { calculatePainterRoundScores } from '@/lib/scoring'
 import { useElPintor } from '@/stores/el-pintor'
-
-function formatDelta(score: number): string {
-  if (score > 0) return `+${score}`
-  return String(score)
-}
-
-function deltaTone(score: number): string {
-  if (score > 0) return 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400'
-  if (score < 0) return 'bg-rose-500/15 text-rose-700 dark:text-rose-400'
-  return 'bg-amber-500/15 text-amber-700 dark:text-amber-400'
-}
 
 export function ElPintorRoundDrawer() {
   const players = useElPintor((state) => state.players)
   const roundCount = useElPintor((state) => state.players[0]?.scores.length ?? 0)
+  const roundInputs = useElPintor((state) => state.roundInputs)
   const setRoundInput = useElPintor((state) => state.setRoundInput)
   const addRound = useElPintor((state) => state.addRound)
   const removeLastRound = useElPintor((state) => state.removeLastRound)
   const resetInputs = useElPintor((state) => state.resetInputs)
 
   const [open, setOpen] = useState(false)
-  const [painterId, setPainterId] = useState<string>('')
-  const [guessedIds, setGuessedIds] = useState<Set<string>>(() => new Set())
 
-  const canPlay = players.length >= 2
-
-  const activePainterId = players.some((player) => player.id === painterId)
-    ? painterId
-    : (players[roundCount % players.length]?.id ?? '')
-
-  const guessers = useMemo(
-    () => players.filter((player) => player.id !== activePainterId),
-    [players, activePainterId]
-  )
-
-  const previewScores = useMemo(
-    () =>
-      calculatePainterRoundScores(
-        players.map((player) => player.id),
-        activePainterId,
-        guessedIds
-      ),
-    [players, activePainterId, guessedIds]
-  )
-
-  const handleOpenChange = (nextOpen: boolean) => {
-    setOpen(nextOpen)
-    if (nextOpen && players.length > 0) {
-      setPainterId(players[roundCount % players.length].id)
-      setGuessedIds(new Set())
-    }
+  const setScore = (playerId: string, raw: string) => {
+    const parsed = Number.parseInt(raw, 10)
+    setRoundInput({ [playerId]: Number.isNaN(parsed) ? 0 : parsed })
   }
 
-  const handleSelectPainter = (id: string) => {
-    setPainterId(id)
-    setGuessedIds((prev) => {
-      if (!prev.has(id)) return prev
-      const next = new Set(prev)
-      next.delete(id)
-      return next
-    })
-  }
-
-  const toggleGuesser = (id: string) => {
-    setGuessedIds((prev) => {
-      const next = new Set(prev)
-      if (next.has(id)) {
-        next.delete(id)
-      } else {
-        next.add(id)
-      }
-      return next
-    })
-  }
-
-  const markAll = () => {
-    setGuessedIds(new Set(guessers.map((player) => player.id)))
-  }
-
-  const markNone = () => {
-    setGuessedIds(new Set())
+  const stepScore = (playerId: string, delta: number) => {
+    const current = roundInputs[playerId] ?? 0
+    setRoundInput({ [playerId]: current + delta })
   }
 
   const confirm = () => {
-    if (!canPlay || !activePainterId) return
-    setRoundInput(previewScores)
     addRound()
-    setGuessedIds(new Set())
     setOpen(false)
   }
 
-  const painter = players.find((player) => player.id === activePainterId)
-  const painterDelta = previewScores[activePainterId] ?? 0
-  const allGuessed = guessers.length > 0 && guessers.every((g) => guessedIds.has(g.id))
-
   return (
-    <div className='flex flex-col items-center gap-2'>
-      <div className='flex items-center justify-center gap-3'>
-        <Drawer open={open} onOpenChange={handleOpenChange} onClose={resetInputs}>
-          <DrawerTrigger asChild>
-            <Button disabled={!canPlay} className='gap-2 touch-manipulation'>
-              <Plus className='size-4' aria-hidden='true' />
-              Anotar ronda
-            </Button>
-          </DrawerTrigger>
-          <DrawerContent>
-            <div className='mx-auto flex w-full max-w-sm flex-col overflow-y-auto'>
-              <DrawerHeader>
-                <DrawerTitle>Anotar ronda</DrawerTitle>
-                <DrawerDescription>
-                  Elegí quién dibujó y tocá a los que adivinaron.
-                </DrawerDescription>
-              </DrawerHeader>
+    <div className='flex items-center justify-center gap-3'>
+      <Drawer open={open} onOpenChange={setOpen} onClose={resetInputs}>
+        <DrawerTrigger asChild>
+          <Button className='gap-2 touch-manipulation'>
+            <Plus className='size-4' aria-hidden='true' />
+            Anotar ronda
+          </Button>
+        </DrawerTrigger>
+        <DrawerContent>
+          <div className='mx-auto flex w-full max-w-sm flex-col overflow-y-auto'>
+            <DrawerHeader>
+              <DrawerTitle>Anotar ronda</DrawerTitle>
+              <DrawerDescription>
+                Ingresá el puntaje de cada jugador (admite negativos).
+              </DrawerDescription>
+            </DrawerHeader>
 
-              <div data-vaul-no-drag className='flex flex-col gap-5 px-4 pb-2'>
-                <div className='flex flex-col gap-2'>
-                  <div className='flex items-center justify-between gap-2'>
-                    <span className='flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground'>
-                      <Palette className='size-3.5' aria-hidden='true' />
-                      ¿Quién dibujó?
+            <div data-vaul-no-drag className='flex flex-col gap-2 px-4 pb-2'>
+              {players.map((player) => {
+                const value = roundInputs[player.id] ?? 0
+                return (
+                  <div
+                    key={player.id}
+                    className='flex items-center justify-between gap-3 rounded-xl border border-border bg-card px-3 py-2'
+                  >
+                    <span className='min-w-0 flex-1 truncate text-sm font-medium text-foreground'>
+                      {player.name}
                     </span>
-                    {painter && (
-                      <span
-                        className={cn(
-                          'inline-flex items-center rounded-full px-2 py-0.5 text-xs font-bold tabular-nums',
-                          deltaTone(painterDelta)
-                        )}
-                      >
-                        {painter.name}: {formatDelta(painterDelta)}
-                      </span>
-                    )}
-                  </div>
-                  <div className='flex flex-wrap gap-2'>
-                    {players.map((player) => {
-                      const selected = player.id === activePainterId
-                      return (
-                        <button
-                          key={player.id}
-                          type='button'
-                          onClick={() => handleSelectPainter(player.id)}
-                          aria-pressed={selected}
-                          className={cn(
-                            'rounded-full border px-3 py-1.5 text-sm font-medium transition-colors touch-manipulation',
-                            selected
-                              ? 'border-primary bg-primary text-primary-foreground'
-                              : 'border-border bg-card text-foreground hover:border-foreground/30'
-                          )}
-                        >
-                          {player.name}
-                        </button>
-                      )
-                    })}
-                  </div>
-                </div>
-
-                <div className='flex flex-col gap-2'>
-                  <div className='flex items-center justify-between gap-2'>
-                    <span className='text-xs font-semibold uppercase tracking-wider text-muted-foreground'>
-                      ¿Quiénes adivinaron?
-                    </span>
-                    <div className='flex items-center gap-2'>
-                      <button
+                    <div className='flex shrink-0 items-center gap-1.5'>
+                      <Button
                         type='button'
-                        onClick={allGuessed ? markNone : markAll}
-                        className='text-xs font-medium text-muted-foreground underline underline-offset-2 hover:text-foreground touch-manipulation'
+                        variant='secondary'
+                        size='icon-sm'
+                        onClick={() => stepScore(player.id, -1)}
+                        aria-label={`Restar 1 a ${player.name}`}
+                        className='touch-manipulation'
                       >
-                        {allGuessed ? 'Ninguno' : 'Todos'}
-                      </button>
+                        <Minus className='size-3.5' aria-hidden='true' />
+                      </Button>
+                      <Input
+                        type='number'
+                        inputMode='numeric'
+                        value={value === 0 ? '' : value}
+                        placeholder='0'
+                        onChange={(event) => setScore(player.id, event.target.value)}
+                        aria-label={`Puntos de ${player.name}`}
+                        className='h-9 w-16 px-1 text-center text-base font-semibold tabular-nums bg-background [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none'
+                      />
+                      <Button
+                        type='button'
+                        variant='secondary'
+                        size='icon-sm'
+                        onClick={() => stepScore(player.id, 1)}
+                        aria-label={`Sumar 1 a ${player.name}`}
+                        className='touch-manipulation'
+                      >
+                        <Plus className='size-3.5' aria-hidden='true' />
+                      </Button>
                     </div>
                   </div>
-                  <div className='flex flex-col gap-2'>
-                    {guessers.map((player) => {
-                      const guessed = guessedIds.has(player.id)
-                      const delta = previewScores[player.id] ?? 0
-                      return (
-                        <button
-                          key={player.id}
-                          type='button'
-                          onClick={() => toggleGuesser(player.id)}
-                          aria-pressed={guessed}
-                          className={cn(
-                            'flex items-center justify-between gap-3 rounded-xl border px-3.5 py-3 text-left transition-colors touch-manipulation',
-                            guessed
-                              ? 'border-emerald-500/40 bg-emerald-500/10'
-                              : 'border-border bg-card hover:border-foreground/25'
-                          )}
-                        >
-                          <span className='flex min-w-0 items-center gap-2.5'>
-                            <span
-                              className={cn(
-                                'flex size-5 shrink-0 items-center justify-center rounded-md border transition-colors',
-                                guessed
-                                  ? 'border-emerald-500 bg-emerald-500 text-background'
-                                  : 'border-muted-foreground/40'
-                              )}
-                            >
-                              {guessed && <Check className='size-3.5 stroke-[3]' />}
-                            </span>
-                            <span className='truncate text-sm font-medium text-foreground'>
-                              {player.name}
-                            </span>
-                          </span>
-                          <span
-                            className={cn(
-                              'inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-xs font-bold tabular-nums',
-                              deltaTone(delta)
-                            )}
-                          >
-                            {formatDelta(delta)}
-                          </span>
-                        </button>
-                      )
-                    })}
-                  </div>
-                </div>
-              </div>
-
-              <DrawerFooter>
-                <Button onClick={confirm}>Confirmar</Button>
-                <DrawerClose asChild>
-                  <Button variant='outline'>Cancelar</Button>
-                </DrawerClose>
-              </DrawerFooter>
+                )
+              })}
             </div>
-          </DrawerContent>
-        </Drawer>
 
-        {roundCount > 0 && (
-          <ConfirmDrawer
-            title='¿Deshacer última ronda?'
-            description='Esta acción no se puede deshacer.'
-            confirmFn={removeLastRound}
-          >
-            <Button variant='outline' className='gap-2 touch-manipulation'>
-              <RotateCcw className='size-4' aria-hidden='true' />
-              Deshacer última
-            </Button>
-          </ConfirmDrawer>
-        )}
-      </div>
+            <DrawerFooter>
+              <Button onClick={confirm}>Confirmar</Button>
+              <DrawerClose asChild>
+                <Button variant='outline'>Cancelar</Button>
+              </DrawerClose>
+            </DrawerFooter>
+          </div>
+        </DrawerContent>
+      </Drawer>
 
-      {!canPlay && (
-        <p className='text-xs text-muted-foreground'>
-          Agregá al menos 2 jugadores para anotar una ronda.
-        </p>
+      {roundCount > 0 && (
+        <ConfirmDrawer
+          title='¿Deshacer última ronda?'
+          description='Esta acción no se puede deshacer.'
+          confirmFn={removeLastRound}
+        >
+          <Button variant='outline' className='gap-2 touch-manipulation'>
+            <RotateCcw className='size-4' aria-hidden='true' />
+            Deshacer última
+          </Button>
+        </ConfirmDrawer>
       )}
     </div>
   )
