@@ -29,8 +29,8 @@ interface Props {
   best: 'highest' | 'lowest'
   /** How a positive round is painted. Pedro and Chinchon only score against you. */
   positive?: 'success' | 'danger'
-  /** Allows arbitrary negative round edits (e.g. -1 in El Pintor). */
-  allowNegative?: boolean
+  /** Overrides default clamping with a custom minimum round score (e.g. -1 in El Pintor). */
+  minScore?: number
 }
 
 interface EditingRound {
@@ -39,12 +39,7 @@ interface EditingRound {
   roundIndex: number
 }
 
-export function RoundScoreboard({
-  useStore,
-  best,
-  positive = 'danger',
-  allowNegative = false
-}: Props) {
+export function RoundScoreboard({ useStore, best, positive = 'danger', minScore }: Props) {
   const players = useStore((state) => state.players)
   const removePlayer = useStore((state) => state.removePlayer)
   const setRoundScore = useStore((state) => state.setRoundScore)
@@ -81,7 +76,8 @@ export function RoundScoreboard({
     if (!editing) return
     const parsed = Number.parseInt(draft, 10)
     const numeric = Number.isNaN(parsed) ? 0 : parsed
-    const value = allowNegative ? numeric : clampRoundScore(numeric, positive)
+    const value =
+      minScore !== undefined ? Math.max(minScore, numeric) : clampRoundScore(numeric, positive)
     setRoundScore(editing.playerId, editing.roundIndex, value)
     setEditing(null)
   }
@@ -117,6 +113,7 @@ export function RoundScoreboard({
               <Input
                 type='number'
                 inputMode='numeric'
+                min={minScore}
                 value={draft}
                 autoFocus
                 onChange={(event) => setDraft(event.target.value)}

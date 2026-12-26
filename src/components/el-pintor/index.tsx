@@ -11,7 +11,7 @@ function ElPintor() {
     <RoundGameScreen useStore={useElPintor}>
       <CategoryCard />
       <ElPintorRoundDrawer />
-      <RoundScoreboard useStore={useElPintor} best='highest' positive='success' allowNegative />
+      <RoundScoreboard useStore={useElPintor} best='highest' positive='success' minScore={-1} />
     </RoundGameScreen>
   )
 }
