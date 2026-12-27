@@ -11,7 +11,7 @@ export const games = [
   {
     id: GAMES_ID.PEDRO,
     name: 'Pedro',
-    description: 'Apuesta por tus cartas',
+    description: 'Recuerda tus cartas',
     icon: Layers
   },
   {

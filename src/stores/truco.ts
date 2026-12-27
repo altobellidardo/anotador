@@ -5,16 +5,19 @@ import type { TrucoScores, TrucoTeam } from '@/common/types'
 import { recordHistory, redoHistory, undoHistory } from '@/lib/history'
 
 const INITIAL_SCORES: TrucoScores = { nosotros: 0, ellos: 0 }
-const STORE_VERSION = 1
+const INITIAL_NAMES: Record<TrucoTeam, string> = { nosotros: 'Nosotros', ellos: 'Ellos' }
+const STORE_VERSION = 2
 
 type State = {
   scores: TrucoScores
+  names: Record<TrucoTeam, string>
   history: TrucoScores[]
   future: TrucoScores[]
 }
 
 type Action = {
   changeScore: (team: TrucoTeam, amount: number) => void
+  setTeamName: (team: TrucoTeam, name: string) => void
   resetGame: () => void
   undo: () => void
   redo: () => void
@@ -24,6 +27,7 @@ export const useTruco = create<State & Action>()(
   persist(
     (set) => ({
       scores: INITIAL_SCORES,
+      names: INITIAL_NAMES,
       history: [],
       future: [],
 
@@ -35,6 +39,17 @@ export const useTruco = create<State & Action>()(
             [team]: Math.max(0, Math.min(GAME_CONFIG.TRUCO.MAX_SCORE, state.scores[team] + amount))
           }
         })),
+
+      setTeamName: (team, name) =>
+        set((state) => {
+          const trimmed = name.trim()
+          return {
+            names: {
+              ...state.names,
+              [team]: trimmed || INITIAL_NAMES[team]
+            }
+          }
+        }),
 
       resetGame: () =>
         set((state) => ({
@@ -71,13 +86,25 @@ export const useTruco = create<State & Action>()(
       version: STORE_VERSION,
       storage: createJSONStorage(() => localStorage),
       skipHydration: true,
-      partialize: (state) => ({ scores: state.scores }),
+      partialize: (state) => ({ scores: state.scores, names: state.names }),
       migrate: (persisted) => {
-        const data = persisted as { scores?: Partial<TrucoScores> } | undefined
+        const data = persisted as
+          | { scores?: Partial<TrucoScores>; names?: Partial<Record<TrucoTeam, string>> }
+          | undefined
         return {
           scores: {
             nosotros: typeof data?.scores?.nosotros === 'number' ? data.scores.nosotros : 0,
             ellos: typeof data?.scores?.ellos === 'number' ? data.scores.ellos : 0
+          },
+          names: {
+            nosotros:
+              typeof data?.names?.nosotros === 'string' && data.names.nosotros.trim()
+                ? data.names.nosotros.trim()
+                : INITIAL_NAMES.nosotros,
+            ellos:
+              typeof data?.names?.ellos === 'string' && data.names.ellos.trim()
+                ? data.names.ellos.trim()
+                : INITIAL_NAMES.ellos
           }
         }
       }

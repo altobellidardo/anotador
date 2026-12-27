@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { ArrowLeft } from 'lucide-react'
 import { getGame } from '@/lib/getGame'
+import { RulesDrawer } from '@/components/game/rules-drawer'
 
 export default async function GameLayout({
   children,
@@ -28,6 +29,7 @@ export default async function GameLayout({
           <span className='text-sm font-bold text-foreground'>
             Anotador <span className='capitalize'>{game?.name}</span>
           </span>
+          {game && <RulesDrawer gameId={game.id} gameName={game.name} />}
         </div>
       </header>
       <main className='h-full flex flex-1 flex-col justify-center'>{children}</main>
